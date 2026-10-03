@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+    --color-basement-black: #000000;
+    --color-basement-dark-grey: #2e2e2e;
+    --color-basement-grey: #666666;
+    --color-basement-light-grey: #c4c4c4;
+    --color-basement-white: #e6e6e6;
+    --color-basement-orange: #ff4d00;
+
+    /* Display: Geist Semibold 76 / 90% / -4% (mobile: 40) */
+        --text-display: 4.75rem;
+        --text-display--line-height: 0.9;
+        --text-display--letter-spacing: -0.04em;
+        --text-display--font-weight: 600;
+
+        --text-display-sm: 2.5rem;
+        --text-display-sm--line-height: 0.9;
+        --text-display-sm--letter-spacing: -0.04em;
+        --text-display-sm--font-weight: 600;
+
+        /* H1: Geist Semibold 38 / 95% / -4% (mobile: usa h2) */
+        --text-h1: 2.375rem;
+        --text-h1--line-height: 0.95;
+        --text-h1--letter-spacing: -0.04em;
+        --text-h1--font-weight: 600;
+
+        /* H2: Geist Semibold 24 / 110% / -3% */
+        --text-h2: 1.5rem;
+        --text-h2--line-height: 1.1;
+        --text-h2--letter-spacing: -0.03em;
+        --text-h2--font-weight: 600;
+
+        /* Lead: Geist Regular 24 / 110% / -3% (mobile: 20) */
+        --text-lead: 1.5rem;
+        --text-lead--line-height: 1.1;
+        --text-lead--letter-spacing: -0.03em;
+
+        --text-lead-sm: 1.25rem;
+        --text-lead-sm--line-height: 1.1;
+        --text-lead-sm--letter-spacing: -0.03em;
+
+        /* Body: Geist 16 / 130% / 0 */
+        --text-body: 1rem;
+        --text-body--line-height: 1.3;
+
+        /* Small: Geist 14 / 130% / 0 (solo mobile) */
+        --text-small: 0.875rem;
+        --text-small--line-height: 1.3;
+
+        /* Label: Geist Mono Regular 14 / 140% / -1% */
+        --text-label: 0.875rem;
+        --text-label--line-height: 1.4;
+        --text-label--letter-spacing: -0.01em;
+
+        /* Caption: Geist Semibold 13 / 100% / 0 */
+        --text-caption: 0.8125rem;
+        --text-caption--line-height: 1;
+        --text-caption--font-weight: 600;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-bg: var(--bg);
+    --color-fg: var(--fg);
+    --color-muted: var(--muted);
+    --color-subtle: var(--subtle);
+    --color-surface: var(--surface);
+    --color-tag: var(--tag);
+    --color-border: var(--border);
+    --color-accent: var(--color-basement-orange);
+
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root,
+.theme-dark {
+    --bg: var(--color-basement-black);
+    --fg: var(--color-basement-white);
+    --muted: var(--color-basement-light-grey);
+    --subtle: var(--color-basement-grey);
+    --surface: #3a3a3a40;
+    --tag: var(--color-basement-dark-grey);
+    --border: var(--color-basement-grey);
+}
+
+.theme-light {
+--bg: var(--color-basement-white);
+--fg: var(--color-basement-black);
+--muted: var(--color-basement-grey);
+--subtle: var(--color-basement-grey);
+--surface: #fcfcfc40;
+--tag: transparent;
+--border: rgb(0 0 0 / 0.08);
+}
+
+body,
+.theme-dark,
+.theme-light {
+    background-color: var(--bg);
+    color: var(--fg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-sans);
 }
