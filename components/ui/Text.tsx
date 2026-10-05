@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ElementType } from "react";
+import { clsx } from "clsx";
 
   const variants = {
     display: "text-display-sm md:text-display",
@@ -46,7 +47,7 @@ import type { ComponentPropsWithoutRef, ElementType } from "react";
 
     return (
       <Component
-        className={[variants[variant], className].filter(Boolean).join("")}
+        className={clsx(variants[variant], className)}
         {...props}
       />
     );
