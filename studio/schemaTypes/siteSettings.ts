@@ -112,6 +112,14 @@ export const siteSettings = defineType({
       description: 'Short text at the bottom right of the footer.',
     }),
     defineField({
+      name: 'footerBadge',
+      title: 'Footer note badge',
+      type: 'image',
+      group: 'footer',
+      description: 'Small logo shown next to the footer note.',
+      fields: [altField],
+    }),
+    defineField({
       name: 'labels',
       title: 'Interface labels',
       type: 'object',

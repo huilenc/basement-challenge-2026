@@ -42,6 +42,12 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
     },
     copyright,
     footerNote,
+    footerBadge {
+      alt,
+      "url": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    },
     labels {
       skipToContent,
       mainNavigation,
