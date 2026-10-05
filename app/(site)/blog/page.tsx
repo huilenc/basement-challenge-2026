@@ -4,6 +4,7 @@ import {
   CATEGORIES_QUERY,
   POSTS_QUERY,
 } from "@/lib/sanity/queries";
+import { BlogHero } from "@/components/blog/BlogHero";
 import { Text } from "@/components/ui/Text";
 
 export default async function BlogPage() {
@@ -18,8 +19,10 @@ export default async function BlogPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-343 px-4 py-16 md:px-8">
-      <Text variant="display">{blogPage?.heading}</Text>
+    <>
+      {blogPage?.heading && <BlogHero heading={blogPage.heading} />}
+
+      <div className="mx-auto w-full max-w-343 px-4 py-16 md:px-8">
 
       <Text variant="label" className="mt-16 block text-muted">
         Featured
@@ -45,5 +48,6 @@ export default async function BlogPage() {
         ))}
       </ul>
     </div>
+    </>
   );
 }

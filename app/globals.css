@@ -125,6 +125,15 @@ body {
     }
 }
 
+/* blog hero glow: orange at the top of the ellipse, gone before its middle */
+@utility bg-hero-glow {
+    background-image: linear-gradient(
+        to bottom,
+        var(--color-basement-orange) -4.68%,
+        var(--color-basement-black) 44.18%
+    );
+}
+
 /* 1px inner hairline on the navbar, brighter on the top and left edges */
 @utility shadow-bar {
     box-shadow:
