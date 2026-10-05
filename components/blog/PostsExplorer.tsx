@@ -6,8 +6,16 @@ import { CATEGORIES_QUERY_RESULT } from "@/sanity.types";
 import { PostCard, type Post } from "@/components/blog/PostCard";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 
-// Posts in the first row of the desktop grid show their cover image.
-const POSTS_WITH_IMAGE = 3;
+// Cards in the first row show their cover image. The grid has one column on
+// phones (where the design still shows three covers), two from `sm` and three from `lg`.
+const TWO_COLUMN_ROW = 2;
+const THREE_COLUMN_ROW = 3;
+
+function imageFor(index: number) {
+  if (index < TWO_COLUMN_ROW) return "always";
+  if (index < THREE_COLUMN_ROW) return "wide";
+  return "none";
+}
 
 type PostsExplorerProps = {
   posts: Post[];
@@ -97,7 +105,7 @@ export function PostsExplorer({
           <li key={post._id}>
             <PostCard
               post={post}
-              showImage={index < POSTS_WITH_IMAGE}
+              image={imageFor(index)}
               ctaLabel={labels.postCta}
             />
           </li>

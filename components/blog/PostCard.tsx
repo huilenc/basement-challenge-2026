@@ -12,7 +12,11 @@ export type Post = POSTS_QUERY_RESULT[number];
 
 type PostCardProps = {
   post: Post;
-  showImage: boolean;
+  /**
+   * `always` for cards in the first row at every grid width, `wide` for the
+   * card that is in the first row only when the grid has three columns.
+   */
+  image: "always" | "wide" | "none";
   ctaLabel: string | null;
 };
 
@@ -22,18 +26,25 @@ type PostCardProps = {
  */
 export function PostCard({
   post,
-  showImage,
+  image,
   ctaLabel
 }: PostCardProps) {
   return (
     <article
       className={clsx(
         "relative flex h-full flex-col rounded-2xl border border-white/50 border-x-white/85 bg-surface bg-clip-padding p-3.75 shadow-card md:p-5.75",
-        showImage ? "md:min-h-100" : "md:min-h-62.5",
+        image === "always" && "md:min-h-100",
+        image === "wide" && "md:max-lg:min-h-62.5 lg:min-h-100",
+        image === "none" && "md:min-h-62.5",
       )}
     >
-      {showImage && (
-        <div className="relative mb-4 h-27.5 shrink-0 overflow-hidden rounded-md md:mb-6 md:h-34.25">
+      {image !== "none" && (
+        <div
+          className={clsx(
+            "relative mb-4 h-27.5 shrink-0 overflow-hidden rounded-md md:mb-6 md:h-34.25",
+            image === "wide" && "sm:max-lg:hidden",
+          )}
+        >
           <SanityImage
             image={post.coverImage}
             fill
