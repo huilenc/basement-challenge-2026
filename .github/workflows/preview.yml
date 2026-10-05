@@ -1,0 +1,43 @@
+name: Preview checks
+
+  # Vercel notifies GitHub when each deploy ends.
+on: deployment_status
+
+jobs:
+  lighthouse:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: >
+          npx --yes @lhci/cli@0.15.1 collect --url="${{ github.event.deployment_status.environment_url}}/blog"
+      - run: npx --yes @lhci/cli@0.15.1 assert
+      - run: npx --yes @lhci/cli@0.15.1 upload
+        if: always()
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+
+  keyboard:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          BASE_URL: ${{ github.event.deployment_status.environment_url }}
