@@ -9,7 +9,7 @@ const kinds = {
   ),
   secondary: clsx(
     label,
-    "inline-flex items-center justify-center rounded px-1.5 py-0.75 leading-[0.9] md:px-2 md:py-1",
+    "inline-flex items-center justify-center rounded px-2 py-1 leading-[0.9]",
   ),
 } as const;
 
@@ -33,7 +33,7 @@ const variants = {
   ),
   "secondary-light": clsx(
     kinds.secondary,
-    "bg-white text-basement-black"
+    "bg-basement-white text-basement-black"
   ),
   "secondary-grey": clsx(
     kinds.secondary,

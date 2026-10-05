@@ -92,6 +92,14 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
+      name: 'footerWordmark',
+      title: 'Footer wordmark',
+      type: 'image',
+      group: 'footer',
+      description:
+        'Large decorative mark across the bottom of the footer. Use an image cropped to the edges of the artwork, with no padding.',
+    }),
+    defineField({
       name: 'copyright',
       type: 'string',
       group: 'footer',
@@ -102,6 +110,14 @@ export const siteSettings = defineType({
       type: 'string',
       group: 'footer',
       description: 'Short text at the bottom right of the footer.',
+    }),
+    defineField({
+      name: 'footerBadge',
+      title: 'Footer note badge',
+      type: 'image',
+      group: 'footer',
+      description: 'Small logo shown next to the footer note.',
+      fields: [altField],
     }),
     defineField({
       name: 'labels',

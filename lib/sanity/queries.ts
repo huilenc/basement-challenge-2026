@@ -35,8 +35,19 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
       title,
       links[] {_key, label, href}
     },
+    footerWordmark {
+      "url": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    },
     copyright,
     footerNote,
+    footerBadge {
+      alt,
+      "url": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    },
     labels {
       skipToContent,
       mainNavigation,
@@ -53,6 +64,8 @@ export const BLOG_PAGE_QUERY = defineQuery(`
     postsHeading,
     featuredCtaLabel,
     allPostsLabel,
+    filtersLabel,
+    postCtaLabel,
     loadMoreLabel,
     postsPerPage,
     "featuredPost": coalesce(

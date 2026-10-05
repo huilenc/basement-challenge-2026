@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { LabelsProvider } from "@/components/providers/LabelsProvider";
@@ -24,6 +25,13 @@ export default async function SiteLayout({
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>
+      <Footer
+        columns={settings?.footerColumns ?? null}
+        wordmark={settings?.footerWordmark ?? null}
+        copyright={settings?.copyright ?? null}
+        note={settings?.footerNote ?? null}
+        badge={settings?.footerBadge ?? null}
+      />
     </LabelsProvider>
   )
 }

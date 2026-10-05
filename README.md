@@ -3,6 +3,7 @@
 - The `Text` component's `variant` prop sets the visual style of all typography and the `as` prop sets the HTML element, so appearance and semantics are chosen independently.
 - The header holds no content of its own. The site title and description, the logo with its alternative text, and the interface labels (skip link, navigation name, menu button, new-tab notice) all come from the Site settings document.
 - Posts on the grid are sorted by publish date, newest first. Following the Figma, the first row displays cover images and the rest are text-only.
+- On mobile, the footer wordmark fits the screen and reads "basement." in full, as it does on desktop. The Figma mobile frame lets it run past the right edge and cuts the last characters.
 
 ## Trade-offs
 - The menu icon ships with the code instead of Sanity. It is part of the menu button's design, and this way we can animate it freely.
@@ -14,4 +15,5 @@
 - Three posts have no image in the Figma file, so I re-used the ones from the posts that do.
 
 ## Accessibility
+- Footer links on mobile are 24px tall instead of the 20px line pitch in the Figma, so every link meets the minimum touch target size.
 - A "Skip to content" link is the first focusable element, so keyboard users can bypass the navigation on every page.
