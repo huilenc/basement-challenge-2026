@@ -20,7 +20,7 @@ export function BlogHero({
   children
 }: BlogHeroProps) {
   return (
-    <section className="relative isolate min-h-179 overflow-hidden pt-2.75 pb-25.25 md:min-h-319.25 md:pt-24.5 md:pb-71.5">
+    <section className="relative isolate overflow-hidden pt-2.75 pb-25.25 md:pt-24.5 md:pb-71.5">
       <GlowFilter id="hero-glow-sm" blur={30} />
       <GlowFilter id="hero-glow-md" blur={40} />
       <div
@@ -33,7 +33,11 @@ export function BlogHero({
           {heading}
         </Text>
 
-        {children}
+        {children && (
+          <div className="mt-25 md:mt-[294.5px]">
+            {children}
+          </div>
+        )}
       </Container>
     </section>
   );
