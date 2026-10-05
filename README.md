@@ -1,12 +1,15 @@
 ## Technical Decisions
 
 - The `Text` component's `variant` prop sets the visual style of all typography and the `as` prop sets the HTML element, so appearance and semantics are chosen independently.
+- The header holds no content of its own. The site title and description, the logo with its alternative text, and the interface labels (skip link, navigation name, menu button, new-tab notice) all come from the Site settings document.
 - Posts on the grid are sorted by publish date, newest first. Following the Figma, the first row displays cover images and the rest are text-only.
 
 ## Trade-offs
+- The menu icon ships with the code instead of Sanity. It is part of the menu button's design, and this way we can animate it freely.
 
 
 ## Caveats
+- The mobile menu dropdown has no frame in the Figma file. It reuses the navbar's surface and lists the same links and button.
 - The Figma body text for "Creating Daylight - The Devex" contained two duplicated sentences with different styles. I removed the duplicated ones, so the post body differs slightly from the design. Can be reverted from the CMS.
 - Three posts have no image in the Figma file, so I re-used the ones from the posts that do.
 
