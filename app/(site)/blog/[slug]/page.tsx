@@ -1,0 +1,159 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PortableText } from "next-sanity";
+import { client } from "@/lib/sanity/client";
+import { formatDate } from "@/lib/formatDate";
+import { withLineBreaks } from "@/lib/lineBreaks";
+import {
+  POST_LABELS_QUERY,
+  POST_QUERY,
+  POST_SLUGS_QUERY,
+} from "@/lib/sanity/queries";
+import { PostBody } from "@/components/blog/PostBody";
+import { PostPagination } from "@/components/blog/PostPagination";
+import { RelatedPosts } from "@/components/blog/RelatedPosts";
+import { Container } from "@/components/ui/Container";
+import { SanityImage } from "@/components/ui/SanityImage";
+import { SiteLink } from "@/components/ui/SiteLink";
+import { Tag } from "@/components/ui/Tag";
+import { Text } from "@/components/ui/Text";
+
+export async function generateStaticParams() {
+  const slugs = await client.fetch(POST_SLUGS_QUERY);
+  return slugs.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params
+}: PageProps<"/blog/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await client.fetch(POST_QUERY, { slug });
+  if (!post) return {};
+
+  return {
+    title: withLineBreaks(post.title).replace(/\n/g, " "),
+    description: post.excerpt,
+  };
+}
+
+export default async function PostPage({
+  params
+}: PageProps<"/blog/[slug]">) {
+  const { slug } = await params;
+  const [post, labels] = await Promise.all([
+    client.fetch(POST_QUERY, { slug }),
+    client.fetch(POST_LABELS_QUERY),
+  ]);
+
+  if (!post) notFound();
+
+  const [lead, ...intro] = post.intro ?? [];
+
+  return (
+    <article className="pt-11 pb-10 md:pt-27 md:pb-27">
+      <Container>
+        {labels?.backLabel && (
+          <div className="border-b border-basement-grey pb-2 font-mono text-label uppercase">
+            <Link
+              href="/blog"
+              className="transition-colors duration-200 hover:text-accent"
+            >
+              <span aria-hidden>← </span>
+              {labels.backLabel}
+            </Link>
+          </div>
+        )}
+
+        <header className="mt-3 md:mt-15 md:grid md:grid-cols-[43.875rem_minmax(0,34.5625rem)]">
+          <h1 className="text-display-sm whitespace-pre-line md:text-h1">
+            {withLineBreaks(post.title)}
+          </h1>
+
+          <div className="mt-25.25 md:mt-0">
+            {lead && (
+              <Text variant="lead">
+                <PortableText value={[lead]} components={introComponents} />
+              </Text>
+            )}
+            {intro.length > 0 && (
+              <div className="mt-2 flex flex-col gap-2 text-small md:mt-6 md:gap-6 md:text-body">
+                <PortableText value={intro} components={introComponents} />
+              </div>
+            )}
+          </div>
+        </header>
+
+        <div className="mt-12 flex items-center justify-between gap-4 md:mt-36 md:ml-[43.953rem]">
+          <p className="flex items-center gap-2 text-caption font-semibold">
+            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+            {post.authors && post.authors.length > 0 && (
+              <>
+                <span aria-hidden className="size-1 rounded-[1px] bg-basement-grey" />
+                <span>{post.authors.map((author) => author.name).join(", ")}</span>
+              </>
+            )}
+          </p>
+
+          {post.categories && post.categories.length > 0 && (
+            <ul className="hidden gap-1 md:flex">
+              {post.categories.map((category) => (
+                <li key={category._id}>
+                  <Tag>{category.title}</Tag>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="relative mt-6 aspect-[366/126] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-white/[0.18] md:aspect-[1372/472]">
+          <SanityImage
+            image={post.coverImage}
+            fill
+            preload
+            sizes="(min-width: 1436px) 1372px, calc(100vw - 24px)"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="mx-auto mt-10 max-w-226 md:mt-36">
+          {post.body && <PostBody body={post.body} />}
+
+          <div className="mt-12 md:mt-20">
+            <PostPagination
+              previous={post.previous}
+              next={post.next}
+              previousLabel={labels?.previousLabel ?? null}
+              nextLabel={labels?.nextLabel ?? null}
+            />
+          </div>
+        </div>
+      </Container>
+
+      <div className="mt-20 md:mt-47.5">
+        <RelatedPosts
+          heading={labels?.relatedHeading ?? null}
+          posts={post.related}
+          ctaLabel={labels?.postCtaLabel ?? null}
+        />
+      </div>
+    </article>
+  );
+}
+
+// The intro only holds plain paragraphs with links. Each wrapper sets the type size.
+const introComponents = {
+  block: {
+    normal: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+  },
+  marks: {
+    link: ({ value, children }: { value?: { href?: string }; children?: React.ReactNode }) => (
+      <SiteLink
+        href={value?.href ?? "#"}
+        className="underline underline-offset-2 transition-colors duration-200 hover:text-accent"
+      >
+        {children}
+      </SiteLink>
+    ),
+  },
+};
