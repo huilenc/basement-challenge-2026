@@ -6,7 +6,7 @@ import {
 } from "@/lib/sanity/queries";
 import { Text } from "@/components/ui/Text";
 
-export default async function Page() {
+export default async function BlogPage() {
   const [blogPage, categories] = await Promise.all([
     client.fetch(BLOG_PAGE_QUERY),
     client.fetch(CATEGORIES_QUERY),
@@ -18,7 +18,7 @@ export default async function Page() {
   });
 
   return (
-    <main className="mx-auto w-full max-w-343 px-4 py-16 md:px-8">
+    <div className="mx-auto w-full max-w-343 px-4 py-16 md:px-8">
       <Text variant="display">{blogPage?.heading}</Text>
 
       <Text variant="label" className="mt-16 block text-muted">
@@ -44,6 +44,6 @@ export default async function Page() {
           </li>
         ))}
       </ul>
-    </main>
+    </div>
   );
 }

@@ -9,3 +9,6 @@
 ## Caveats
 - The Figma body text for "Creating Daylight - The Devex" contained two duplicated sentences with different styles. I removed the duplicated ones, so the post body differs slightly from the design. Can be reverted from the CMS.
 - Three posts have no image in the Figma file, so I re-used the ones from the posts that do.
+
+## Accessibility
+- A "Skip to content" link is the first focusable element, so keyboard users can bypass the navigation on every page.
