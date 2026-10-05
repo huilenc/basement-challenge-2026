@@ -37,4 +37,4 @@ jobs:
       - run: npm run typegen
         working-directory: studio
       # Falla si typegen modificó algo: los tipos commiteados estaban viejos.
-      - run: git diff --exit-code --sanity.types.ts studio/schema.json
+      - run: git diff --exit-code -- sanity.types.ts studio/schema.json
