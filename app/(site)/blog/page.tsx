@@ -5,6 +5,7 @@ import {
   POSTS_QUERY,
 } from "@/lib/sanity/queries";
 import { BlogHero } from "@/components/blog/BlogHero";
+import { FeaturedPost } from "@/components/blog/FeaturedPost";
 import { Text } from "@/components/ui/Text";
 
 export default async function BlogPage() {
@@ -20,15 +21,18 @@ export default async function BlogPage() {
 
   return (
     <>
-      {blogPage?.heading && <BlogHero heading={blogPage.heading} />}
+      {blogPage?.heading && (
+        <BlogHero heading={blogPage.heading}>
+          {blogPage.featuredPost && (
+            <FeaturedPost
+              post={blogPage.featuredPost}
+              ctaLabel={blogPage.featuredCtaLabel}
+            />
+          )}
+        </BlogHero>
+      )}
 
       <div className="mx-auto w-full max-w-343 px-4 py-16 md:px-8">
-
-      <Text variant="label" className="mt-16 block text-muted">
-        Featured
-      </Text>
-
-      <Text variant="h2">{blogPage?.featuredPost?.title}</Text>
 
       <Text variant="label" className="mt-16 block text-muted">
         Categories

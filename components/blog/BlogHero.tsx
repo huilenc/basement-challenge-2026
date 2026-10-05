@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { withLineBreaks } from "@/lib/lineBreaks";
 import { Container } from "@/components/ui/Container";
 import { Text } from "@/components/ui/Text";
 
@@ -20,7 +21,7 @@ export function BlogHero({
   children
 }: BlogHeroProps) {
   return (
-    <section className="relative isolate min-h-179 overflow-hidden pt-2.75 pb-25.25 md:min-h-319.25 md:pt-24.5 md:pb-71.5">
+    <section className="relative isolate overflow-hidden pt-2.75 pb-25.25 md:pt-24.5 md:pb-71.5">
       <GlowFilter id="hero-glow-sm" blur={30} />
       <GlowFilter id="hero-glow-md" blur={40} />
       <div
@@ -29,11 +30,15 @@ export function BlogHero({
       />
 
       <Container>
-        <Text variant="display" className="max-w-89.5 md:max-w-264.75">
-          {heading}
+        <Text variant="display" className="max-w-89.5 whitespace-pre-line md:max-w-264.75">
+          {withLineBreaks(heading)}
         </Text>
 
-        {children}
+        {children && (
+          <div className="mt-25 md:mt-[294.5px]">
+            {children}
+          </div>
+        )}
       </Container>
     </section>
   );
