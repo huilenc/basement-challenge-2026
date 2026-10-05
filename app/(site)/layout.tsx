@@ -28,6 +28,9 @@ export default async function SiteLayout({
       <Footer
         columns={settings?.footerColumns ?? null}
         wordmark={settings?.footerWordmark ?? null}
+        copyright={settings?.copyright ?? null}
+        note={settings?.footerNote ?? null}
+        badge={settings?.footerBadge ?? null}
       />
     </LabelsProvider>
   )

@@ -1,12 +1,19 @@
 import Image from "next/image";
+import { clsx } from "clsx";
 import { SITE_SETTINGS_QUERY_RESULT } from "@/sanity.types";
 import { SiteLink } from "@/components/ui/SiteLink";
 
 type Settings = NonNullable<SITE_SETTINGS_QUERY_RESULT>;
 
+// The footer's content is 1378.44px wide in the design, a touch wider than the page container.
+const FOOTER_CONTAINER = "mx-auto w-full md:max-w-[1430.44px] md:px-6.5";
+
 type FooterProps = {
   columns: Settings["footerColumns"];
   wordmark: Settings["footerWordmark"];
+  copyright: Settings["copyright"];
+  note: Settings["footerNote"];
+  badge: Settings["footerBadge"];
 };
 
 /**
@@ -14,12 +21,15 @@ type FooterProps = {
  */
 export function Footer({
   columns,
-  wordmark
+  wordmark,
+  copyright,
+  note,
+  badge
 }: FooterProps) {
   return (
-    <footer className="overflow-hidden bg-basement-black pt-5.5 pb-11.5 md:pt-8.75 md:pb-14.75">
+    <footer className="overflow-hidden border-t border-subtle bg-basement-black pt-4.75 pb-2.5 md:pt-8.5 md:pb-3.75">
       {columns && columns.length > 0 && (
-        <div className="mx-auto flex w-full max-w-359 flex-wrap gap-x-6.5 gap-y-8 px-5.5 md:gap-x-8 md:px-8">
+        <div className={clsx(FOOTER_CONTAINER, "flex flex-wrap gap-x-6.5 gap-y-8 px-5.5 md:gap-x-8.5")}>
           {columns.map((column) => (
             <nav
               key={column._key}
@@ -34,12 +44,12 @@ export function Footer({
               </h2>
 
               {column.links && column.links.length > 0 && (
-                <ul className="mt-3.5 flex flex-col gap-1 md:mt-4 md:gap-2">
+                <ul className="mt-2.5 flex flex-col md:mt-4 md:gap-2">
                   {column.links.map((link) => (
                     <li key={link._key}>
                       <SiteLink
                         href={link.href}
-                        className="block text-xs/[1.3] font-semibold text-fg transition-colors duration-200 hover:text-accent md:text-body"
+                        className="flex min-h-6 items-center text-xs/[1.3] font-semibold text-fg transition-colors duration-200 hover:text-accent md:block md:min-h-0 md:text-body"
                       >
                         {link.label}
                       </SiteLink>
@@ -53,15 +63,37 @@ export function Footer({
       )}
 
       {wordmark?.url && wordmark.width && wordmark.height && (
-        <div className="mx-auto mt-15.5 w-full max-w-359 md:mt-15.5 md:px-8">
+        <div className={clsx(FOOTER_CONTAINER, "mt-17 md:mt-16.25")}>
           <Image
             src={wordmark.url}
             width={wordmark.width}
             height={wordmark.height}
             alt=""
             unoptimized
-            className="h-auto w-[111%] max-w-none mask-wordmark opacity-[0.165] blur-[2px] md:-ml-0.5 md:blur-xs md:w-[calc(100%+6px)]"
+            className="h-auto w-full mask-wordmark opacity-[0.165] blur-[2px] md:blur-xs"
           />
+        </div>
+      )}
+
+      {(copyright || note) && (
+        <div className={clsx(FOOTER_CONTAINER, "mt-3 flex items-center justify-between gap-4 pr-3.75 pl-3 font-mono text-[9px]/[1.2] font-medium tracking-[-0.01em] text-subtle uppercase md:mt-4.25 md:min-h-6 md:items-end md:text-label")}>
+          {copyright && <p className="max-w-38 md:max-w-none">{copyright}</p>}
+
+          {note && (
+            <p className="ml-auto flex items-center gap-2 md:gap-4">
+              {note}
+              {badge?.url && badge.width && badge.height && (
+                <Image
+                  src={badge.url}
+                  width={badge.width}
+                  height={badge.height}
+                  alt={badge.alt ?? ""}
+                  unoptimized
+                  className="h-3 w-auto md:h-6"
+                />
+              )}
+            </p>
+          )}
         </div>
       )}
     </footer>
