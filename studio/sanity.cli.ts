@@ -5,7 +5,10 @@ export default defineCliConfig({
     projectId: 'niejbmcf',
     dataset: 'production'
   },
+  // Hosted at https://basement-challenge-2026.sanity.studio
+  studioHost: 'basement-challenge-2026',
   deployment: {
+    appId: 'ukx5a7xcgajpz64ywbpsr7sn',
     /**
      * Enable auto-updates for studios.
      * Learn more at https://www.sanity.io/docs/studio/latest-version-of-sanity#k47faf43faf56
