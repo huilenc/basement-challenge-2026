@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { withLineBreaks } from "@/lib/lineBreaks";
 import { Container } from "@/components/ui/Container";
 import { Text } from "@/components/ui/Text";
 
@@ -29,8 +30,8 @@ export function BlogHero({
       />
 
       <Container>
-        <Text variant="display" className="max-w-89.5 md:max-w-264.75">
-          {heading}
+        <Text variant="display" className="max-w-89.5 whitespace-pre-line md:max-w-264.75">
+          {withLineBreaks(heading)}
         </Text>
 
         {children && (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BLOG_PAGE_QUERY_RESULT } from "@/sanity.types";
 import { formatDate } from "@/lib/formatDate";
+import { withLineBreaks } from "@/lib/lineBreaks";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { Tag } from "@/components/ui/Tag";
@@ -39,8 +40,8 @@ export function FeaturedPost({
         </Text>
 
         <Text as="h2" variant="h1" className="mt-2 md:mt-4">
-          <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
-            {post.title}
+          <Link href={`/blog/${post.slug}`} className="whitespace-pre-line after:absolute after:inset-0">
+            {withLineBreaks(post.title)}
           </Link>
         </Text>
 
@@ -63,7 +64,7 @@ export function FeaturedPost({
         {ctaLabel && (
           <span
             aria-hidden
-            className={buttonStyles("secondary-orange", "mt-6 self-start")}
+            className={buttonStyles("secondary-orange", "mt-6 self-start max-md:px-1.5 max-md:py-0.75")}
           >
             {ctaLabel}
           </span>
