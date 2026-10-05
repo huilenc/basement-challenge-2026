@@ -130,6 +130,10 @@ export type BlogPage = {
   allPostsLabel?: string;
   postCtaLabel?: string;
   postsPerPage: number;
+  backLabel?: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  relatedHeading?: string;
   loadMoreLabel?: string;
 };
 
@@ -564,6 +568,141 @@ export type POSTS_QUERY_RESULT = Array<{
   }> | null;
 }>;
 
+// Source: ../lib/sanity/queries.ts
+// Variable: POST_SLUGS_QUERY
+// Query: *[_type == "post" && defined(slug.current)].slug.current
+export type POST_SLUGS_QUERY_RESULT = Array<string>;
+
+// Source: ../lib/sanity/queries.ts
+// Variable: POST_LABELS_QUERY
+// Query: *[_id == "blogPage"][0] {    backLabel,    previousLabel,    nextLabel,    relatedHeading,    postCtaLabel  }
+export type POST_LABELS_QUERY_RESULT =
+  | {
+      backLabel: null;
+      previousLabel: null;
+      nextLabel: null;
+      relatedHeading: null;
+      postCtaLabel: null;
+    }
+  | {
+      backLabel: string | null;
+      previousLabel: string | null;
+      nextLabel: string | null;
+      relatedHeading: string | null;
+      postCtaLabel: string | null;
+    }
+  | null;
+
+// Source: ../lib/sanity/queries.ts
+// Variable: POST_QUERY
+// Query: *[_type == "post" && slug.current == $slug][0] {    _id,    title,    "slug": slug.current,    publishedAt,    excerpt,    intro,    coverImage {  asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip},    "authors": authors[]->{_id, name},    "categories": categories[]->{_id, title, "slug": slug.current},    body[] {      ...,      _type == "image" => {  asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip, caption}    },    "previous": *[      _type == "post"      && defined(slug.current)      && (publishedAt < ^.publishedAt || (publishedAt == ^.publishedAt && _id > ^._id))    ] | order(publishedAt desc, _id asc)[0] {title, "slug": slug.current},    "next": *[      _type == "post"      && defined(slug.current)      && (publishedAt > ^.publishedAt || (publishedAt == ^.publishedAt && _id < ^._id))    ] | order(publishedAt asc, _id desc)[0] {title, "slug": slug.current},    "related": *[      _type == "post"      && defined(slug.current)      && _id != ^._id      && count(categories[@._ref in ^.^.categories[]._ref]) > 0    ] | order(publishedAt desc, _id asc)[0...3] {  _id,  title,  "slug": slug.current,  publishedAt,  excerpt,  coverImage {  asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip},  "categories": categories[]->{_id, title, "slug": slug.current}}  }
+export type POST_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  publishedAt: string;
+  excerpt: string | null;
+  intro: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: never;
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }> | null;
+  coverImage: {
+    asset: SanityImageAssetReference;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+    lqip: string | null;
+  };
+  authors: Array<{
+    _id: string;
+    name: string;
+  }> | null;
+  categories: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+  }> | null;
+  body: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?: "h2" | "h3" | "lead" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset: SanityImageAssetReference | null;
+        media?: unknown;
+        hotspot: SanityImageHotspot | null;
+        crop: SanityImageCrop | null;
+        alt: string | null;
+        caption: string | null;
+        _type: "image";
+        _key: string;
+        lqip: string | null;
+      }
+    | {
+        _key: string;
+        _type: "pullQuote";
+        quote: string;
+        name?: string;
+        role?: string;
+      }
+  > | null;
+  previous: {
+    title: string;
+    slug: string;
+  } | null;
+  next: {
+    title: string;
+    slug: string;
+  } | null;
+  related: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    publishedAt: string;
+    excerpt: string | null;
+    coverImage: {
+      asset: SanityImageAssetReference;
+      hotspot: SanityImageHotspot | null;
+      crop: SanityImageCrop | null;
+      alt: string | null;
+      lqip: string | null;
+    };
+    categories: Array<{
+      _id: string;
+      title: string;
+      slug: string;
+    }> | null;
+  }>;
+} | null;
+
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -571,6 +710,9 @@ declare global {
     '\n  *[_id == "blogPage"][0] {\n    heading,\n    postsHeading,\n    featuredCtaLabel,\n    allPostsLabel,\n    filtersLabel,\n    postCtaLabel,\n    loadMoreLabel,\n    postsPerPage,\n    "featuredPost": coalesce(\n      featuredPost->{\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n},\n      *[_type == "post" && defined(slug.current)]\n        | order(publishedAt desc, _id asc)[0] {\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n}\n    )\n  }\n': BLOG_PAGE_QUERY_RESULT;
     '\n    *[_type == "category" && defined(slug.current)]\n    | order(title asc) {\n      _id,\n      title,\n      "slug": slug.current\n    }\n  ': CATEGORIES_QUERY_RESULT;
     '\n    *[\n      _type == "post"\n      && defined(slug.current)\n      && _id != $excludeId\n      && (!defined($categoryId)\n      || $categoryId in categories[]._ref)\n    ] | order(publishedAt desc, _id asc)[0...100] { \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n }\n  ': POSTS_QUERY_RESULT;
+    '\n  *[_type == "post" && defined(slug.current)].slug.current\n': POST_SLUGS_QUERY_RESULT;
+    '\n  *[_id == "blogPage"][0] {\n    backLabel,\n    previousLabel,\n    nextLabel,\n    relatedHeading,\n    postCtaLabel\n  }\n': POST_LABELS_QUERY_RESULT;
+    '\n  *[_type == "post" && slug.current == $slug][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    publishedAt,\n    excerpt,\n    intro,\n    coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n    "authors": authors[]->{_id, name},\n    "categories": categories[]->{_id, title, "slug": slug.current},\n    body[] {\n      ...,\n      _type == "image" => {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n, caption}\n    },\n    "previous": *[\n      _type == "post"\n      && defined(slug.current)\n      && (publishedAt < ^.publishedAt || (publishedAt == ^.publishedAt && _id > ^._id))\n    ] | order(publishedAt desc, _id asc)[0] {title, "slug": slug.current},\n    "next": *[\n      _type == "post"\n      && defined(slug.current)\n      && (publishedAt > ^.publishedAt || (publishedAt == ^.publishedAt && _id < ^._id))\n    ] | order(publishedAt asc, _id desc)[0] {title, "slug": slug.current},\n    "related": *[\n      _type == "post"\n      && defined(slug.current)\n      && _id != ^._id\n      && count(categories[@._ref in ^.^.categories[]._ref]) > 0\n    ] | order(publishedAt desc, _id asc)[0...3] {\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n}\n  }\n': POST_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

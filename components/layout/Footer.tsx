@@ -27,7 +27,7 @@ export function Footer({
   badge
 }: FooterProps) {
   return (
-    <footer className="overflow-hidden border-t border-subtle bg-basement-black pt-4.75 pb-2.5 md:pt-8.5 md:pb-3.75">
+    <footer className="overflow-hidden border-t border-basement-grey bg-basement-black pt-4.75 pb-2.5 md:pt-8.5 md:pb-3.75">
       {columns && columns.length > 0 && (
         <div className={clsx(FOOTER_CONTAINER, "flex flex-wrap gap-x-6.5 gap-y-8 px-5.5 md:gap-x-8.5")}>
           {columns.map((column) => (

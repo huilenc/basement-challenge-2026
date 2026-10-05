@@ -15,5 +15,6 @@
 - Three posts have no image in the Figma file, so I re-used the ones from the posts that do.
 
 ## Accessibility
+- Small grey text on black (footer copyright, quote attributions) uses #767676 instead of the Figma's #666666, which falls short of the 4.5:1 contrast ratio. Lines and dots keep the original grey.
 - Footer links on mobile are 24px tall instead of the 20px line pitch in the Figma, so every link meets the minimum touch target size.
 - A "Skip to content" link is the first focusable element, so keyboard users can bypass the navigation on every page.

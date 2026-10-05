@@ -79,7 +79,8 @@
     --bg: var(--color-basement-black);
     --fg: var(--color-basement-white);
     --muted: var(--color-basement-light-grey);
-    --subtle: var(--color-basement-grey);
+    /* Basement grey (#666) is 3.65:1 on black. This is the closest grey that reaches 4.5:1 for text. */
+    --subtle: #767676;
     --surface: #3a3a3a40;
     --tag: var(--color-basement-dark-grey);
     --border: var(--color-basement-grey);
@@ -130,6 +131,11 @@ body {
     box-shadow:
         inset 0 0 8px 0 rgb(0 0 0 / 0.05),
         inset 0 -6px 6px -2px rgb(255 255 255 / 0.6);
+}
+
+/* related posts row: fades out over its last 417px, as in the design */
+@utility mask-fade-right {
+    mask-image: linear-gradient(to right, black calc(100% - 417px), transparent);
 }
 
 /* footer wordmark: invisible at the top, fully shown at the bottom */
