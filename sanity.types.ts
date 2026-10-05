@@ -67,6 +67,13 @@ export type SiteSettings = {
     _type: "footerColumn";
     _key: string;
   }>;
+  footerWordmark?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   copyright?: string;
   footerNote?: string;
   labels?: {
@@ -111,7 +118,9 @@ export type BlogPage = {
   featuredPost?: PostReference;
   featuredCtaLabel?: string;
   postsHeading?: string;
+  filtersLabel: string;
   allPostsLabel?: string;
+  postCtaLabel?: string;
   postsPerPage: number;
   loadMoreLabel?: string;
 };
@@ -360,7 +369,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../lib/sanity/queries.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0] {    title,    description,    logo {      alt,      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    navigation[] {_key, label, href},    navCta {label, href},    footerColumns[] {      _key,      title,      links[] {_key, label, href}    },    copyright,    footerNote,    labels {      skipToContent,      mainNavigation,      openMenu,      closeMenu,      opensInNewTab    },  }
+// Query: *[_id == "siteSettings"][0] {    title,    description,    logo {      alt,      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    navigation[] {_key, label, href},    navCta {label, href},    footerColumns[] {      _key,      title,      links[] {_key, label, href}    },    footerWordmark {      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    copyright,    footerNote,    labels {      skipToContent,      mainNavigation,      openMenu,      closeMenu,      opensInNewTab    },  }
 export type SITE_SETTINGS_QUERY_RESULT =
   | {
       title: null;
@@ -369,6 +378,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
       navigation: null;
       navCta: null;
       footerColumns: null;
+      footerWordmark: null;
       copyright: null;
       footerNote: null;
       labels: null;
@@ -380,6 +390,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
       navigation: null;
       navCta: null;
       footerColumns: null;
+      footerWordmark: null;
       copyright: null;
       footerNote: null;
       labels: null;
@@ -391,6 +402,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
       navigation: null;
       navCta: null;
       footerColumns: null;
+      footerWordmark: null;
       copyright: null;
       footerNote: null;
       labels: null;
@@ -422,6 +434,11 @@ export type SITE_SETTINGS_QUERY_RESULT =
           href: string;
         }> | null;
       }> | null;
+      footerWordmark: {
+        url: string | null;
+        width: number | null;
+        height: number | null;
+      } | null;
       copyright: string | null;
       footerNote: string | null;
       labels: {
@@ -436,13 +453,15 @@ export type SITE_SETTINGS_QUERY_RESULT =
 
 // Source: ../lib/sanity/queries.ts
 // Variable: BLOG_PAGE_QUERY
-// Query: *[_id == "blogPage"][0] {    heading,    postsHeading,    featuredCtaLabel,    allPostsLabel,    loadMoreLabel,    postsPerPage,    "featuredPost": coalesce(      featuredPost->{  _id,  title,  "slug": slug.current,  publishedAt,  excerpt,  coverImage {  asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip},  "categories": categories[]->{_id, title, "slug": slug.current}},      *[_type == "post" && defined(slug.current)]        | order(publishedAt desc, _id asc)[0] {  _id,  title,  "slug": slug.current,  publishedAt,  excerpt,  coverImage {  asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip},  "categories": categories[]->{_id, title, "slug": slug.current}}    )  }
+// Query: *[_id == "blogPage"][0] {    heading,    postsHeading,    featuredCtaLabel,    allPostsLabel,    filtersLabel,    postCtaLabel,    loadMoreLabel,    postsPerPage,    "featuredPost": coalesce(      featuredPost->{  _id,  title,  "slug": slug.current,  publishedAt,  excerpt,  coverImage {  asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip},  "categories": categories[]->{_id, title, "slug": slug.current}},      *[_type == "post" && defined(slug.current)]        | order(publishedAt desc, _id asc)[0] {  _id,  title,  "slug": slug.current,  publishedAt,  excerpt,  coverImage {  asset,  hotspot,  crop,  alt,  "lqip": asset->metadata.lqip},  "categories": categories[]->{_id, title, "slug": slug.current}}    )  }
 export type BLOG_PAGE_QUERY_RESULT =
   | {
       heading: null;
       postsHeading: null;
       featuredCtaLabel: null;
       allPostsLabel: null;
+      filtersLabel: null;
+      postCtaLabel: null;
       loadMoreLabel: null;
       postsPerPage: null;
       featuredPost: {
@@ -470,6 +489,8 @@ export type BLOG_PAGE_QUERY_RESULT =
       postsHeading: string | null;
       featuredCtaLabel: string | null;
       allPostsLabel: string | null;
+      filtersLabel: string;
+      postCtaLabel: string | null;
       loadMoreLabel: string | null;
       postsPerPage: number;
       featuredPost: {
@@ -529,8 +550,8 @@ export type POSTS_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_id == "siteSettings"][0] {\n    title,\n    description,\n    logo {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    navigation[] {_key, label, href},\n    navCta {label, href},\n    footerColumns[] {\n      _key,\n      title,\n      links[] {_key, label, href}\n    },\n    copyright,\n    footerNote,\n    labels {\n      skipToContent,\n      mainNavigation,\n      openMenu,\n      closeMenu,\n      opensInNewTab\n    },\n  }\n': SITE_SETTINGS_QUERY_RESULT;
-    '\n  *[_id == "blogPage"][0] {\n    heading,\n    postsHeading,\n    featuredCtaLabel,\n    allPostsLabel,\n    loadMoreLabel,\n    postsPerPage,\n    "featuredPost": coalesce(\n      featuredPost->{\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n},\n      *[_type == "post" && defined(slug.current)]\n        | order(publishedAt desc, _id asc)[0] {\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n}\n    )\n  }\n': BLOG_PAGE_QUERY_RESULT;
+    '\n  *[_id == "siteSettings"][0] {\n    title,\n    description,\n    logo {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    navigation[] {_key, label, href},\n    navCta {label, href},\n    footerColumns[] {\n      _key,\n      title,\n      links[] {_key, label, href}\n    },\n    footerWordmark {\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    copyright,\n    footerNote,\n    labels {\n      skipToContent,\n      mainNavigation,\n      openMenu,\n      closeMenu,\n      opensInNewTab\n    },\n  }\n': SITE_SETTINGS_QUERY_RESULT;
+    '\n  *[_id == "blogPage"][0] {\n    heading,\n    postsHeading,\n    featuredCtaLabel,\n    allPostsLabel,\n    filtersLabel,\n    postCtaLabel,\n    loadMoreLabel,\n    postsPerPage,\n    "featuredPost": coalesce(\n      featuredPost->{\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n},\n      *[_type == "post" && defined(slug.current)]\n        | order(publishedAt desc, _id asc)[0] {\n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n}\n    )\n  }\n': BLOG_PAGE_QUERY_RESULT;
     '\n    *[_type == "category" && defined(slug.current)]\n    | order(title asc) {\n      _id,\n      title,\n      "slug": slug.current\n    }\n  ': CATEGORIES_QUERY_RESULT;
     '\n    *[\n      _type == "post"\n      && defined(slug.current)\n      && _id != $excludeId\n      && (!defined($categoryId)\n      || $categoryId in categories[]._ref)\n    ] | order(publishedAt desc, _id asc)[0...100] { \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  excerpt,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt,\n  "lqip": asset->metadata.lqip\n},\n  "categories": categories[]->{_id, title, "slug": slug.current}\n }\n  ': POSTS_QUERY_RESULT;
   }

@@ -92,6 +92,14 @@ export const siteSettings = defineType({
       ],
     }),
     defineField({
+      name: 'footerWordmark',
+      title: 'Footer wordmark',
+      type: 'image',
+      group: 'footer',
+      description:
+        'Large decorative mark across the bottom of the footer. Use an image cropped to the edges of the artwork, with no padding.',
+    }),
+    defineField({
       name: 'copyright',
       type: 'string',
       group: 'footer',

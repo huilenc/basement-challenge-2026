@@ -33,10 +33,25 @@ export const blogPage = defineType({
       description: 'Heading above the list of posts.',
     }),
     defineField({
+      name: 'filtersLabel',
+      title: 'Category filter name',
+      type: 'string',
+      description: 'Name screen readers announce for the group of category filters.',
+      initialValue: 'Filter posts by category',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
       name: 'allPostsLabel',
       title: '"All posts" filter label',
       type: 'string',
       initialValue: 'All posts',
+    }),
+    defineField({
+      name: 'postCtaLabel',
+      title: 'Post card button label',
+      type: 'string',
+      description: 'Shown at the bottom of every post card.',
+      initialValue: 'Read more',
     }),
     defineField({
       name: 'postsPerPage',
