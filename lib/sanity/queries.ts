@@ -22,6 +22,12 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_id == "siteSettings"][0] {
     title,
     description,
+    logo {
+      alt,
+      "url": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    },
     navigation[] {_key, label, href},
     navCta {label, href},
     footerColumns[] {
@@ -31,6 +37,13 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
     },
     copyright,
     footerNote,
+    labels {
+      skipToContent,
+      mainNavigation,
+      openMenu,
+      closeMenu,
+      opensInNewTab
+    },
   }
 `);
 

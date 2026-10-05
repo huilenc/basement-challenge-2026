@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
+import { useLabels } from "@/components/providers/LabelsProvider";
 
 type SiteLinkProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
   href: string;
@@ -10,6 +13,8 @@ type SiteLinkProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
  * External URLs open in a new tab and announce it to screen readers.
  */
 export function SiteLink({ href, children, ...props }: SiteLinkProps) {
+  const labels = useLabels();
+
   if (href.startsWith("/")) {
     return (
       <Link href={href} {...props}>
@@ -30,7 +35,9 @@ export function SiteLink({ href, children, ...props }: SiteLinkProps) {
       {...props}
     >
       {children}
-      {opensNewTab && <span className="sr-only"> (opens in a new tab) </span>}
+      {opensNewTab && labels?.opensInNewTab && (
+        <span className="sr-only"> {labels.opensInNewTab} </span>
+      )}
     </a>
   );
 }

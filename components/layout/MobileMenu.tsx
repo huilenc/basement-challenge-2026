@@ -5,6 +5,7 @@ import Image from "next/image";
 import menuIcon from "@/public/icons/menu.svg";
 import { SITE_SETTINGS_QUERY_RESULT } from "@/sanity.types";
 import { NavLink } from "@/components/layout/NavLink";
+import { useLabels } from "@/components/providers/LabelsProvider";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { SiteLink } from "@/components/ui/SiteLink";
 
@@ -27,6 +28,7 @@ export function MobileMenu({
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const labels = useLabels();
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +57,7 @@ export function MobileMenu({
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? labels?.closeMenu : labels?.openMenu}
         onClick={() => setOpen((value) => !value)}
         className="-mr-4 flex h-10 items-center px-4"
       >
@@ -71,7 +73,7 @@ export function MobileMenu({
           className="absolute inset-x-0 top-full mt-2 rounded-[10px] bg-basement-black bg-bar p-2 shadow-bar"
         >
           {navigation && navigation.length > 0 && (
-            <nav aria-label="Main">
+            <nav aria-label={labels?.mainNavigation}>
               <ul className="flex flex-col">
                 {navigation.map((item) => (
                   <li key={item._key}>

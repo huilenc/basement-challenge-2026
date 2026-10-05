@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {CogIcon} from '@sanity/icons/Cog'
+import {altField} from './shared/altField'
 
 export const siteSettings = defineType({
   name: 'siteSettings',
@@ -20,6 +21,10 @@ export const siteSettings = defineType({
       name: 'footer',
       title: 'Footer',
     },
+    {
+      name: 'interface',
+      title: 'Interface labels',
+    },
   ],
   fields: [
     defineField({
@@ -36,6 +41,15 @@ export const siteSettings = defineType({
       rows: 3,
       group: 'general',
       description: 'Default description for search engines and social sharing.',
+    }),
+    defineField({
+      name: 'logo',
+      type: 'image',
+      group: 'header',
+      description:
+        'Shown at the left of the header and links to the blog. Its alternative text is the name screen readers announce for that link.',
+      fields: [altField],
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'navigation',
@@ -88,6 +102,50 @@ export const siteSettings = defineType({
       type: 'string',
       group: 'footer',
       description: 'Short text at the bottom right of the footer.',
+    }),
+    defineField({
+      name: 'labels',
+      title: 'Interface labels',
+      type: 'object',
+      group: 'interface',
+      description: 'Short texts for controls and screen readers that are not part of any page content.',
+      fields: [
+        defineField({
+          name: 'skipToContent',
+          title: 'Skip link',
+          type: 'string',
+          description: 'First focusable link on every page. Lets keyboard users jump past the header.',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'mainNavigation',
+          title: 'Main navigation name',
+          type: 'string',
+          description: 'Name screen readers announce for the header navigation.',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'openMenu',
+          title: 'Open menu button',
+          type: 'string',
+          description: 'Name of the mobile menu button while the menu is closed.',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'closeMenu',
+          title: 'Close menu button',
+          type: 'string',
+          description: 'Name of the mobile menu button while the menu is open.',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'opensInNewTab',
+          title: 'New tab notice',
+          type: 'string',
+          description: 'Announced after the label of every link that opens in a new tab.',
+          validation: (rule) => rule.required(),
+        }),
+      ],
     }),
   ],
   preview: {

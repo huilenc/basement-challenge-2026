@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Header } from "@/components/layout/Header";
 import { SkipLink } from "@/components/layout/SkipLink";
+import { LabelsProvider } from "@/components/providers/LabelsProvider";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
 
 export default async function SiteLayout({
@@ -9,17 +10,20 @@ export default async function SiteLayout({
   children: ReactNode
   }) {
   const settings = await getSiteSettings();
+  const labels = settings?.labels ?? null;
 
   return (
-    <>
-      <SkipLink />
+    <LabelsProvider labels={labels}>
+      {labels && <SkipLink label={labels.skipToContent} />}
       <Header
+        logo={settings?.logo ?? null}
         navigation={settings?.navigation ?? null}
         cta={settings?.navCta ?? null}
+        navLabel={labels?.mainNavigation}
       />
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>
-    </>
+    </LabelsProvider>
   )
 }
