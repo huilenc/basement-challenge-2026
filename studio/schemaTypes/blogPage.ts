@@ -62,6 +62,32 @@ export const blogPage = defineType({
       validation: (rule) => rule.required().integer().min(1).max(24),
     }),
     defineField({
+      name: 'backLabel',
+      title: '"Go back" link label',
+      type: 'string',
+      description: 'Link at the top of every post that returns to the blog.',
+      initialValue: 'Go back',
+    }),
+    defineField({
+      name: 'previousLabel',
+      title: '"Previous post" button label',
+      type: 'string',
+      initialValue: 'Previous',
+    }),
+    defineField({
+      name: 'nextLabel',
+      title: '"Next post" button label',
+      type: 'string',
+      initialValue: 'Next',
+    }),
+    defineField({
+      name: 'relatedHeading',
+      title: 'Related posts heading',
+      type: 'string',
+      description: 'Heading above the related posts at the end of every post.',
+      initialValue: 'Related Posts',
+    }),
+    defineField({
       name: 'loadMoreLabel',
       title: '"Load more" button label',
       type: 'string',

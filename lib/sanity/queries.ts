@@ -94,3 +94,52 @@ export const CATEGORIES_QUERY = defineQuery(`
       || $categoryId in categories[]._ref)
     ] | order(publishedAt desc, _id asc)[0...100] { ${postCardFields} }
   `);
+
+export const POST_SLUGS_QUERY = defineQuery(`
+  *[_type == "post" && defined(slug.current)].slug.current
+`);
+
+export const POST_LABELS_QUERY = defineQuery(`
+  *[_id == "blogPage"][0] {
+    backLabel,
+    previousLabel,
+    nextLabel,
+    relatedHeading,
+    postCtaLabel
+  }
+`);
+
+// Neighbours follow the blog's order: newest first, ties broken by _id.
+export const POST_QUERY = defineQuery(`
+  *[_type == "post" && slug.current == $slug][0] {
+    _id,
+    title,
+    "slug": slug.current,
+    publishedAt,
+    excerpt,
+    intro,
+    coverImage {${imageFields}},
+    "authors": authors[]->{_id, name},
+    "categories": categories[]->{_id, title, "slug": slug.current},
+    body[] {
+      ...,
+      _type == "image" => {${imageFields}, caption}
+    },
+    "previous": *[
+      _type == "post"
+      && defined(slug.current)
+      && (publishedAt < ^.publishedAt || (publishedAt == ^.publishedAt && _id > ^._id))
+    ] | order(publishedAt desc, _id asc)[0] {title, "slug": slug.current},
+    "next": *[
+      _type == "post"
+      && defined(slug.current)
+      && (publishedAt > ^.publishedAt || (publishedAt == ^.publishedAt && _id < ^._id))
+    ] | order(publishedAt asc, _id desc)[0] {title, "slug": slug.current},
+    "related": *[
+      _type == "post"
+      && defined(slug.current)
+      && _id != ^._id
+      && count(categories[@._ref in ^.^.categories[]._ref]) > 0
+    ] | order(publishedAt desc, _id asc)[0...3] {${postCardFields}}
+  }
+`);
