@@ -1,27 +1,40 @@
-import { defineQuery } from "next-sanity";
 import { client } from "@/lib/sanity/client";
+import {
+  BLOG_PAGE_QUERY,
+  CATEGORIES_QUERY,
+  POSTS_QUERY,
+} from "@/lib/sanity/queries";
 import { Text } from "@/components/ui/Text";
 
-const POSTS_QUERY = defineQuery(`
-  *[_type == "post" && defined(slug.current)]
-  | order(publishedAt desc, _id asc) {
-    _id,
-    title,
-    publishedAt,
-    "slug": slug.current
-  }
-`);
-
 export default async function Page() {
-  const posts = await client.fetch(POSTS_QUERY);
+  const [blogPage, categories] = await Promise.all([
+    client.fetch(BLOG_PAGE_QUERY),
+    client.fetch(CATEGORIES_QUERY),
+  ]);
+
+  const posts = await client.fetch(POSTS_QUERY, {
+    excludeId: blogPage?.featuredPost?._id ?? null,
+    categoryId: null,
+  });
 
   return (
-    <main
-      className="mx-auto w-full max-w-[1372px] px-4 py-16
-      md:px-8"
-    >
-      <Text variant="h1">Posts from Sanity</Text>
-      <ul className="mt-8 flex flex-col gap-4">
+    <main className="mx-auto w-full max-w-343 px-4 py-16 md:px-8">
+      <Text variant="display">{blogPage?.heading}</Text>
+
+      <Text variant="label" className="mt-16 block text-muted">
+        Featured
+      </Text>
+
+      <Text variant="h2">{blogPage?.featuredPost?.title}</Text>
+
+      <Text variant="label" className="mt-16 block text-muted">
+        Categories
+      </Text>
+      <Text variant="label" className="uppercase">
+        {categories.map((category) => category.title).join(", ")}
+      </Text>
+
+      <ul className="mt-4 flex flex-col gap-4">
         {posts.map((post) => (
           <li key={post._id}>
             <Text variant="body-semibold">{post.title}</Text>
