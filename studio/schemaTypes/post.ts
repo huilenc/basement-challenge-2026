@@ -58,11 +58,12 @@ export const post = defineType({
       name: 'coverImage',
       title: 'Cover image',
       type: 'image',
-      description: 'Optional. Posts without an image are shown as text-only cards.',
+      description: 'Shown on the post page and when the post is in the first row of the blog grid.',
       options: {
         hotspot: true,
       },
       fields: [altField],
+      validation: (rule) => rule.required().assetRequired(),
     }),
     defineField({
       name: 'authors',
