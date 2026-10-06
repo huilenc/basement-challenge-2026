@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
-import menuIcon from "@/public/icons/menu.svg";
 import { SITE_SETTINGS_QUERY_RESULT } from "@/sanity.types";
 import { NavLink } from "@/components/layout/NavLink";
 import { useLabels } from "@/components/providers/LabelsProvider";
@@ -61,7 +59,9 @@ export function MobileMenu({
         onClick={() => setOpen((value) => !value)}
         className="-mr-4 flex h-10 items-center px-4"
       >
-        <Image src={menuIcon} alt="" />
+        <svg aria-hidden overflow="visible" width="40" height="10.5" viewBox="0 0 40 10.5" fill="none" stroke="currentColor" className="text-basement-white">
+          <path d="M0 .5h40M0 5.25h40M0 10h40" />
+        </svg>
       </button>
 
       {open && (
