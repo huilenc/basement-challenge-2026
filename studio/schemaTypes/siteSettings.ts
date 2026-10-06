@@ -43,6 +43,13 @@ export const siteSettings = defineType({
       description: 'Default description for search engines and social sharing.',
     }),
     defineField({
+      name: 'favicon',
+      type: 'image',
+      group: 'general',
+      description: 'Small icon shown in the browser tab. A square SVG works best.',
+      options: {accept: 'image/svg+xml,image/png'},
+    }),
+    defineField({
       name: 'logo',
       type: 'image',
       group: 'header',

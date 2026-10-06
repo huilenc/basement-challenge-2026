@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: settings?.title,
     description: settings?.description,
+    icons: settings?.favicon ? { icon: settings.favicon } : undefined,
   };
 }
 
