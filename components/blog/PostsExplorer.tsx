@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { CATEGORIES_QUERY_RESULT } from "@/sanity.types";
 import { PostCard, type Post } from "@/components/blog/PostCard";
 import { buttonStyles } from "@/components/ui/buttonStyles";
@@ -10,6 +12,10 @@ import { buttonStyles } from "@/components/ui/buttonStyles";
 // phones (where the design still shows three covers), two from `sm` and three from `lg`.
 const TWO_COLUMN_ROW = 2;
 const THREE_COLUMN_ROW = 3;
+
+// Each card added by "load more" starts a little after the one before it.
+const STAGGER = 0.05;
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function imageFor(index: number) {
   if (index < TWO_COLUMN_ROW) return "always";
@@ -45,6 +51,9 @@ export function PostsExplorer({
   // Index of the first card added by "load more", waiting to receive focus.
   const focusIndexRef = useRef<number | null>(null);
 
+  // Cards from this index on are new, and enter one after another.
+  const [enterFrom, setEnterFrom] = useState(0);
+
   // "Load more" can remove itself, which would drop focus back to the page start.
   useEffect(() => {
     const index = focusIndexRef.current;
@@ -60,11 +69,13 @@ export function PostsExplorer({
 
   const loadMore = () => {
     focusIndexRef.current = visibleCount;
+    setEnterFrom(visibleCount);
     setVisibleCount(visibleCount + pageSize);
   };
 
   const selectCategory = (id: string | null) => {
     setCategoryId(id);
+    setEnterFrom(0);
     setVisibleCount(pageSize);
   };
 
@@ -100,16 +111,50 @@ export function PostsExplorer({
         })}
       </div>
 
-      <ul ref={listRef} className="mt-2.75 grid gap-3 sm:grid-cols-2 md:mt-13.75 md:gap-8 lg:grid-cols-3">
-        {visible.map((post, index) => (
-          <li key={post._id}>
-            <PostCard
-              post={post}
-              image={imageFor(index)}
-              ctaLabel={labels.postCta}
-            />
-          </li>
-        ))}
+      <ul ref={listRef} className="relative mt-2.75 grid gap-3 sm:grid-cols-2 md:mt-13.75 md:gap-8 lg:grid-cols-3">
+        <AnimatePresence
+          initial={false}
+          mode="popLayout"
+        >
+          {visible.map((post, index) => (
+            <m.li
+              key={post._id}
+              layout="position"
+              initial={{
+                opacity: 0,
+                y: 16
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: {
+                  duration: 0.35,
+                  ease: EASE,
+                  delay: Math.max(index - enterFrom, 0) * STAGGER
+                },
+              }}
+              exit={{
+                opacity: 0,
+                scale: 0.97,
+                transition: {
+                  duration: 0.15
+                }
+              }}
+              transition={{
+                layout: {
+                  duration: 0.35,
+                  ease: EASE
+                }
+              }}
+            >
+              <PostCard
+                post={post}
+                image={imageFor(index)}
+                ctaLabel={labels.postCta}
+              />
+            </m.li>
+          ))}
+        </AnimatePresence>
       </ul>
 
       {visible.length < matching.length && labels.loadMore && (
