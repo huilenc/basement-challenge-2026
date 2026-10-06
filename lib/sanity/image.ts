@@ -1,7 +1,10 @@
 import { createImageUrlBuilder } from "@sanity/image-url";
-import { client } from "@/lib/sanity/client";
-
-const builder = createImageUrlBuilder(client);
+// Built from the project identifiers alone. Importing the Sanity client here
+// would ship it to the browser, because client components build image URLs.
+const builder = createImageUrlBuilder({
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "",
+  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? "",
+});
 
 type ImageSource = Parameters<typeof builder.image>[0];
 
