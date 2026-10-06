@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BLOG_PAGE_QUERY_RESULT } from "@/sanity.types";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
+import { blurPreview } from "@/lib/sanity/blurPreview";
 import { buttonStyles } from "@/components/ui/buttonStyles";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { Tag } from "@/components/ui/Tag";
@@ -18,7 +19,7 @@ type FeaturedPostProps = {
  * The highlighted post in the blog hero. The title is the link,
  * stretched over the card so the whole surface is clickable.
  */
-export function FeaturedPost({
+export async function FeaturedPost({
   post,
   ctaLabel
 }: FeaturedPostProps) {
@@ -27,6 +28,7 @@ export function FeaturedPost({
       <div className="relative h-27.5 shrink-0 overflow-hidden rounded-md md:h-auto md:flex-1">
         <SanityImage
           image={post.coverImage}
+          preview={await blurPreview(post.coverImage)}
           fill
           sizes="(min-width: 768px) 483px, calc(100vw - 56px)"
           preload

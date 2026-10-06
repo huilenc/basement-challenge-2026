@@ -4,24 +4,32 @@ const imageFields = `
   asset,
   hotspot,
   crop,
-  alt,
-  "lqip": asset->metadata.lqip
+  alt
 `;
 
-const postCardFields = `
+const postFields = `
   _id,
   title,
   "slug": slug.current,
   publishedAt,
-  excerpt,
-  coverImage {${imageFields}},
   "categories": categories[]->{_id, title, "slug": slug.current}
+`;
+
+const postCardFields = `
+  ${postFields},
+  coverImage {${imageFields}}
+`;
+
+const featuredPostFields = `
+  ${postCardFields},
+  excerpt
 `;
 
 export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_id == "siteSettings"][0] {
     title,
     description,
+    "favicon": favicon.asset->url,
     logo {
       alt,
       "url": asset->url,
@@ -69,9 +77,9 @@ export const BLOG_PAGE_QUERY = defineQuery(`
     loadMoreLabel,
     postsPerPage,
     "featuredPost": coalesce(
-      featuredPost->{${postCardFields}},
+      featuredPost->{${featuredPostFields}},
       *[_type == "post" && defined(slug.current)]
-        | order(publishedAt desc, _id asc)[0] {${postCardFields}}
+        | order(publishedAt desc, _id asc)[0] {${featuredPostFields}}
     )
   }
 `);

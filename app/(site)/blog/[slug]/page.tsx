@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText } from "next-sanity";
+import { blurPreview } from "@/lib/sanity/blurPreview";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
@@ -117,6 +118,7 @@ export default async function PostPage({
         <div className="relative mt-6 aspect-[366/126] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-white/[0.18] md:aspect-[1372/472]">
           <SanityImage
             image={post.coverImage}
+            preview={await blurPreview(post.coverImage)}
             fill
             preload
             sizes="(min-width: 1436px) 1372px, calc(100vw - 24px)"
