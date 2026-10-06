@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { SITE_SETTINGS_QUERY_RESULT } from "@/sanity.types";
 import { NavLink } from "@/components/layout/NavLink";
 import { useLabels } from "@/components/providers/LabelsProvider";
@@ -13,6 +15,25 @@ type MobileMenuProps = {
   navigation: Settings["navigation"];
   cta: Settings["navCta"];
 };
+
+const ICON = {
+  top: {
+    closed: "M0 0.5L40 0.5",
+    open: "M12 -2.75L28 13.25"
+  },
+  middle: {
+    closed: "M0 5.25L40 5.25",
+    open: "M20 5.25L20 5.25",
+  },
+  bottom: {
+    closed: "M0 10L40 10",
+    open: "M12 13.25L28 -2.75"
+  },
+};
+const ICON_TRANSITION = {
+  duration: 0.25,
+  ease: [0.22, 1, 0.36, 1]
+} as const;
 
 /**
  * Menu toggle and dropdown for viewports where the inline nav is hidden.
@@ -60,17 +81,61 @@ export function MobileMenu({
         className="-mr-4 flex h-10 items-center px-4"
       >
         <svg aria-hidden overflow="visible" width="40" height="10.5" viewBox="0 0 40 10.5" fill="none" stroke="currentColor" className="text-basement-white">
-          <path d="M0 .5h40M0 5.25h40M0 10h40" />
+          <m.path
+            d={ICON.top.closed}
+            initial={false}
+            animate={{
+              d: open ? ICON.top.open : ICON.top.closed
+            }}
+            transition={ICON_TRANSITION}
+          />
+          <m.path
+            d={ICON.middle.closed}
+            initial={false}
+            animate={{
+              d: open ? ICON.middle.open : ICON.middle.closed,
+              opacity: open ? 0 : 1
+            }}
+            transition={ICON_TRANSITION}
+          />
+          <m.path
+            d={ICON.bottom.closed}
+            initial={false}
+            animate={{
+              d: open ? ICON.bottom.open : ICON.bottom.closed
+            }}
+            transition={ICON_TRANSITION}
+          />
         </svg>
       </button>
 
+      <AnimatePresence>
       {open && (
-        <div
-          id={panelId}
+        <m.div
+            id={panelId}
+            initial={{
+              opacity: 0,
+              y: -8,
+              scale: 0.98
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+            }}
+            exit={{
+              opacity: 0,
+              y: -8,
+              scale: 0.98
+            }}
+            transition={{
+              duration: 0.2,
+              ease: [0.22, 1, 0.36, 1]
+            }}
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}
-          className="absolute inset-x-0 top-full mt-2 rounded-[10px] bg-basement-black bg-bar p-2 shadow-bar"
+          className="absolute inset-x-0 top-full mt-2 origin-top rounded-[10px] bg-basement-black bg-bar p-2 shadow-bar"
         >
           {navigation && navigation.length > 0 && (
             <nav aria-label={labels?.mainNavigation}>
@@ -94,8 +159,9 @@ export function MobileMenu({
               {cta.label}
             </SiteLink>
           )}
-        </div>
+        </m.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }
