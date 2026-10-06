@@ -7,6 +7,7 @@ import { buttonStyles } from "@/components/ui/buttonStyles";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
+import { GlassCard } from "../ui/GlassCard";
 
 type Post = NonNullable<NonNullable<BLOG_PAGE_QUERY_RESULT>["featuredPost"]>;
 
@@ -24,7 +25,7 @@ export async function FeaturedPost({
   ctaLabel
 }: FeaturedPostProps) {
   return (
-    <article className="relative mx-auto flex w-full max-w-225.5 flex-col gap-4 rounded-xl border border-t-white/12.5 border-r-white/18 border-b-white/15 border-l-white/22 bg-surface bg-clip-padding p-3.75 md:min-h-98.5 md:flex-row md:gap-12 md:pr-11.75">
+    <GlassCard tone="dark" className="mx-auto flex w-full max-w-225.5 flex-col gap-4 rounded-xl border border-t-white/12.5 border-r-white/18 border-b-white/15 border-l-white/22 bg-surface bg-clip-padding p-3.75 md:min-h-98.5 md:flex-row md:gap-12 md:pr-11.75">
       <div className="relative h-27.5 shrink-0 overflow-hidden rounded-md md:h-auto md:flex-1">
         <SanityImage
           image={post.coverImage}
@@ -72,6 +73,6 @@ export async function FeaturedPost({
           </span>
         )}
       </div>
-    </article>
+    </GlassCard>
   );
 }

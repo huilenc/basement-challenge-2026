@@ -143,6 +143,13 @@ body {
     }
 }
 
+/* shows only a one pixel ring of the element: its padding box is cut out */
+@utility mask-ring {
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+}
+
 /* post cards on the light section: a faint dark rim inside, lit along the bottom edge */
 @utility shadow-card {
     box-shadow:

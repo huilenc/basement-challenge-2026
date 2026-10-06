@@ -7,6 +7,7 @@ import { buttonStyles } from "@/components/ui/buttonStyles";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
+import { GlassCard } from "../ui/GlassCard";
 
 export type Post = POSTS_QUERY_RESULT[number];
 
@@ -47,9 +48,10 @@ export function PostCard({
   headingLevel = "h3"
 }: PostCardProps) {
   return (
-    <article
+    <GlassCard
+      tone={tone}
       className={clsx(
-        "relative flex h-full flex-col rounded-2xl border bg-surface bg-clip-padding p-3.75 md:p-5.75",
+        "flex h-full flex-col rounded-2xl border bg-surface bg-clip-padding p-3.75 md:p-5.75",
         tones[tone].card,
         image === "always" && "md:min-h-100",
         image === "wide" && "md:max-lg:min-h-62.5 lg:min-h-100",
@@ -97,6 +99,6 @@ export function PostCard({
           {ctaLabel}
         </span>
       )}
-    </article>
+    </GlassCard>
   );
 }
