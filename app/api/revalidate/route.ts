@@ -19,7 +19,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Revalidation is not configured" }, { status: 500 });
   }
 
-  const { isValidSignature, body } = await parseBody<WebhookPayload>(request, secret);
+  // `false` skips the helper's three second pause. That pause waits for Sanity's CDN
+  // to catch up, and this app reads from the live API instead (`useCdn: false`).
+  const { isValidSignature, body } = await parseBody<WebhookPayload>(request, secret, false);
 
   if (!isValidSignature) {
     return NextResponse.json({ message: "Invalid signature" }, { status: 401 });
