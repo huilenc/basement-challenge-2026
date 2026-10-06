@@ -1,4 +1,4 @@
-import { client } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import {
   BLOG_PAGE_QUERY,
   CATEGORIES_QUERY,
@@ -10,14 +10,17 @@ import { PostsSection } from "@/components/blog/PostsSection";
 
 export default async function BlogPage() {
   const [blogPage, categories] = await Promise.all([
-    client.fetch(BLOG_PAGE_QUERY),
-    client.fetch(CATEGORIES_QUERY),
+    sanityFetch(BLOG_PAGE_QUERY, { tags: ["blogPage", "post", "category"] }),
+    sanityFetch(CATEGORIES_QUERY, { tags: ["category"] }),
   ]);
 
   // Every post but the featured one. The category filter runs in the browser.
-  const posts = await client.fetch(POSTS_QUERY, {
-    excludeId: blogPage?.featuredPost?._id ?? null,
-    categoryId: null,
+  const posts = await sanityFetch(POSTS_QUERY, {
+    params: {
+      excludeId: blogPage?.featuredPost?._id ?? null,
+      categoryId: null,
+    },
+    tags: ["post", "category"],
   });
 
   if (!blogPage) return null;

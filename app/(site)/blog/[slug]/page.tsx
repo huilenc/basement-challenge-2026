@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText } from "next-sanity";
-import { client } from "@/lib/sanity/client";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
 import {
@@ -19,8 +19,16 @@ import { SiteLink } from "@/components/ui/SiteLink";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
 
+// The post reads its neighbours and related posts, and resolves authors and categories.
+function getPost(slug: string) {
+  return sanityFetch(POST_QUERY, {
+    params: { slug },
+    tags: ["post", "author", "category"],
+  });
+}
+
 export async function generateStaticParams() {
-  const slugs = await client.fetch(POST_SLUGS_QUERY);
+  const slugs = await sanityFetch(POST_SLUGS_QUERY, { tags: ["post"] });
   return slugs.map((slug) => ({ slug }));
 }
 
@@ -28,7 +36,7 @@ export async function generateMetadata({
   params
 }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = await client.fetch(POST_QUERY, { slug });
+  const post = await getPost(slug);
   if (!post) return {};
 
   return {
@@ -42,8 +50,8 @@ export default async function PostPage({
 }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const [post, labels] = await Promise.all([
-    client.fetch(POST_QUERY, { slug }),
-    client.fetch(POST_LABELS_QUERY),
+    getPost(slug),
+    sanityFetch(POST_LABELS_QUERY, { tags: ["blogPage"] }),
   ]);
 
   if (!post) notFound();
