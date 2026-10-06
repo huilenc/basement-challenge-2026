@@ -126,6 +126,23 @@ body {
     }
 }
 
+/* a bar that grows from left to right as the page scrolls. Without support
+   for scroll-driven animations it stays at zero width. */
+@utility reading-progress {
+    scale: 0 1;
+
+    @supports (animation-timeline: scroll()) {
+        animation: reading-progress linear both;
+        animation-timeline: scroll(root block);
+    }
+}
+
+@keyframes reading-progress {
+    to {
+        scale: 1 1;
+    }
+}
+
 /* post cards on the light section: a faint dark rim inside, lit along the bottom edge */
 @utility shadow-card {
     box-shadow:

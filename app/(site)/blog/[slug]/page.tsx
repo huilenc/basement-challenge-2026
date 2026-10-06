@@ -13,6 +13,7 @@ import {
 } from "@/lib/sanity/queries";
 import { PostBody } from "@/components/blog/PostBody";
 import { PostPagination } from "@/components/blog/PostPagination";
+import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { Container } from "@/components/ui/Container";
 import { SanityImage } from "@/components/ui/SanityImage";
@@ -61,6 +62,8 @@ export default async function PostPage({
 
   return (
     <article className="pt-11 pb-10 md:pt-27 md:pb-27">
+      <ReadingProgress />
+
       <Container>
         {labels?.backLabel && (
           <div className="border-b border-basement-grey pb-2 font-mono text-label uppercase">
