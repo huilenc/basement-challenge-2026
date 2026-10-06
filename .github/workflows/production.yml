@@ -1,0 +1,63 @@
+name: Production checks
+
+# Vercel notifies GitHub when each deploy ends.
+on: deployment_status
+
+jobs:
+  lighthouse:
+    # Only after a successful production deploy. Previews are covered by preview.yml.
+    if: >
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The public production domain, set in Settings > Secrets and variables > Actions > Variables.
+      # Not the per-deploy URL from the event: Vercel serves that one with `noindex`.
+      SITE_URL: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Require PRODUCTION_URL
+        run: test -n "$SITE_URL" || { echo "Set the PRODUCTION_URL repository variable."; exit 1; }
+
+      - name: Find a post to measure
+        run: |
+          POST_PATH=$(curl -s "$SITE_URL/blog" | grep -o 'href="/blog/[^"]*"' | head -1 | cut -d'"' -f2)
+          echo "POST_PATH=$POST_PATH" >> "$GITHUB_ENV"
+
+      - run: >
+          npx --yes @lhci/cli@0.15.1 collect
+          --config=lighthouserc.production.json
+          --url="$SITE_URL/blog"
+          --url="$SITE_URL$POST_PATH"
+
+      - run: npx --yes @lhci/cli@0.15.1 assert --config=lighthouserc.production.json
+
+      - run: npx --yes @lhci/cli@0.15.1 upload --config=lighthouserc.production.json
+        if: always()
+
+      - name: Show scores
+        if: always()
+        run: |
+          node -e '
+            const runs = require("./.lighthouseci/reports/manifest.json");
+            const pct = (n) => Math.round(n * 100);
+            console.log("## Lighthouse (production)");
+            console.log("");
+            console.log("| Page | Performance | Accessibility | Best practices | SEO |");
+            console.log("|---|---|---|---|---|");
+            for (const run of runs.filter((r) => r.isRepresentativeRun)) {
+              const s = run.summary;
+              console.log(`| ${new URL(run.url).pathname} | ${pct(s.performance)} | ${pct(s.accessibility)} | ${pct(s["best-practices"])} | ${pct(s.seo)} |`);
+            }
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-production-reports
+          path: .lighthouseci/reports
