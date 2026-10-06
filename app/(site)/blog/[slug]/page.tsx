@@ -65,12 +65,12 @@ export default async function PostPage({
           </div>
         )}
 
-        <header className="mt-3 md:mt-15 md:grid md:grid-cols-[43.875rem_minmax(0,34.5625rem)]">
+        <header className="mt-3 md:mt-15 lg:grid lg:grid-cols-[51.17%_minmax(0,40.31%)]">
           <h1 className="text-display-sm whitespace-pre-line md:text-h1">
             {withLineBreaks(post.title)}
           </h1>
 
-          <div className="mt-25.25 md:mt-0">
+          <div className="mt-25.25 md:mt-12 lg:mt-0">
             {lead && (
               <Text variant="lead">
                 <PortableText value={[lead]} components={introComponents} />
@@ -84,8 +84,8 @@ export default async function PostPage({
           </div>
         </header>
 
-        <div className="mt-12 flex items-center justify-between gap-4 md:mt-36 md:ml-[43.953rem]">
-          <p className="flex items-center gap-2 text-caption font-semibold">
+        <div className="mt-12 flex items-center justify-between gap-4 lg:mt-36 lg:ml-[51.26%]">
+          <p className="flex flex-wrap items-center gap-2 text-caption font-semibold whitespace-nowrap">
             <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
             {post.authors && post.authors.length > 0 && (
               <>
