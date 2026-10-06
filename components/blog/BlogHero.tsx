@@ -26,7 +26,7 @@ export function BlogHero({
       <GlowFilter id="hero-glow-md" blur={40} />
       <div
         aria-hidden
-        className="absolute top-56 left-[-53.3%] -z-10 h-133.75 w-[206.6%] rounded-[50%] bg-hero-glow filter-[url(#hero-glow-sm)] md:top-99.75 md:left-[-15.7%] md:h-311 md:w-[127.5%] md:filter-[url(#hero-glow-md)]"
+        className="absolute top-56 left-[-53.3%] -z-10 h-133.75 w-[206.6%] rounded-[50%] bg-hero-glow filter-[url(#hero-glow-sm)] md:top-99.75 md:left-[-13.75%] md:h-311 md:w-[127.5%] md:filter-[url(#hero-glow-md)]"
       />
 
       <Container>
