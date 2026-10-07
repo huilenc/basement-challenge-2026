@@ -54,7 +54,7 @@ export async function FeaturedPost({
         {post.categories && post.categories.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1 md:mt-4">
             {post.categories.map((category) => (
-              <li key={category._id}>
+              <li key={category.slug}>
                 <Tag>{category.title}</Tag>
               </li>
             ))}

@@ -20,7 +20,7 @@ export default async function BlogPage() {
   // Every post but the featured one. The category filter runs in the browser.
   const posts = await sanityFetch(POSTS_QUERY, {
     params: {
-      excludeId: blogPage?.featuredPost?._id ?? null,
+      excludeSlug: blogPage?.featuredPost?.slug ?? null,
       categoryId: null,
     },
     tags: ["post", "category"],

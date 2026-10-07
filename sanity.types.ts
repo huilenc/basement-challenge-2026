@@ -523,7 +523,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
 
 // Source: ../lib/sanity/queries.ts
 // Variable: BLOG_PAGE_QUERY
-// Query: *[_id == "blogPage"][0] {    heading,    postsHeading,    featuredCtaLabel,    allPostsLabel,    filtersLabel,    postCtaLabel,    loadMoreLabel,    postsPerPage,    "featuredPost": coalesce(      featuredPost->{      _id,  title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{_id, title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt},  excerpt},      *[_type == "post" && defined(slug.current)]        | order(publishedAt desc, _id asc)[0] {      _id,  title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{_id, title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt},  excerpt}    )  }
+// Query: *[_id == "blogPage"][0] {    heading,    postsHeading,    featuredCtaLabel,    allPostsLabel,    filtersLabel,    postCtaLabel,    loadMoreLabel,    postsPerPage,    "featuredPost": coalesce(      featuredPost->{      title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt},  excerpt},      *[_type == "post" && defined(slug.current)]        | order(publishedAt desc, _id asc)[0] {      title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt},  excerpt}    )  }
 export type BLOG_PAGE_QUERY_RESULT =
   | {
       heading: null;
@@ -535,12 +535,10 @@ export type BLOG_PAGE_QUERY_RESULT =
       loadMoreLabel: null;
       postsPerPage: null;
       featuredPost: {
-        _id: string;
         title: string;
         slug: string;
         publishedAt: string;
         categories: Array<{
-          _id: string;
           title: string;
           slug: string;
         }> | null;
@@ -563,12 +561,10 @@ export type BLOG_PAGE_QUERY_RESULT =
       loadMoreLabel: string | null;
       postsPerPage: number;
       featuredPost: {
-        _id: string;
         title: string;
         slug: string;
         publishedAt: string;
         categories: Array<{
-          _id: string;
           title: string;
           slug: string;
         }> | null;
@@ -585,23 +581,20 @@ export type BLOG_PAGE_QUERY_RESULT =
 
 // Source: ../lib/sanity/queries.ts
 // Variable: CATEGORIES_QUERY
-// Query: *[_type == "category" && defined(slug.current)]    | order(title asc) {      _id,      title,      "slug": slug.current    }
+// Query: *[_type == "category" && defined(slug.current)]    | order(title asc) {      title,      "slug": slug.current    }
 export type CATEGORIES_QUERY_RESULT = Array<{
-  _id: string;
   title: string;
   slug: string;
 }>;
 
 // Source: ../lib/sanity/queries.ts
 // Variable: POSTS_QUERY
-// Query: *[      _type == "post"      && defined(slug.current)      && _id != $excludeId      && (!defined($categoryId)      || $categoryId in categories[]._ref)    ] | order(publishedAt desc, _id asc)[0...100] {     _id,  title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{_id, title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt} }
+// Query: *[      _type == "post"      && defined(slug.current)      && slug.current != $excludeSlug      && (!defined($categoryId)      || $categoryId in categories[]._ref)    ] | order(publishedAt desc, _id asc)[0...100] {     title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt} }
 export type POSTS_QUERY_RESULT = Array<{
-  _id: string;
   title: string;
   slug: string;
   publishedAt: string;
   categories: Array<{
-    _id: string;
     title: string;
     slug: string;
   }> | null;
@@ -640,7 +633,7 @@ export type POST_LABELS_QUERY_RESULT =
 
 // Source: ../lib/sanity/queries.ts
 // Variable: POST_QUERY
-// Query: *[_type == "post" && slug.current == $slug][0] {    _id,    title,    "slug": slug.current,    publishedAt,    excerpt,    intro,    coverImage {  asset,  hotspot,  crop,  alt},    "authors": authors[]->{_id, name},    "categories": categories[]->{_id, title, "slug": slug.current},    body[] {      ...,      _type == "image" => {  asset,  hotspot,  crop,  alt, caption}    },    "previous": *[      _type == "post"      && defined(slug.current)      && (publishedAt < ^.publishedAt || (publishedAt == ^.publishedAt && _id > ^._id))    ] | order(publishedAt desc, _id asc)[0] {title, "slug": slug.current},    "next": *[      _type == "post"      && defined(slug.current)      && (publishedAt > ^.publishedAt || (publishedAt == ^.publishedAt && _id < ^._id))    ] | order(publishedAt asc, _id desc)[0] {title, "slug": slug.current},    "related": *[      _type == "post"      && defined(slug.current)      && _id != ^._id      && count(categories[@._ref in ^.^.categories[]._ref]) > 0    ] | order(publishedAt desc, _id asc)[0...3] {    _id,  title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{_id, title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt}}  }
+// Query: *[_type == "post" && slug.current == $slug][0] {    _id,    title,    "slug": slug.current,    publishedAt,    excerpt,    intro,    coverImage {  asset,  hotspot,  crop,  alt},    "authors": authors[]->{_id, name},    "categories": categories[]->{_id, title, "slug": slug.current},    body[] {      ...,      _type == "image" => {  asset,  hotspot,  crop,  alt, caption}    },    "previous": *[      _type == "post"      && defined(slug.current)      && (publishedAt < ^.publishedAt || (publishedAt == ^.publishedAt && _id > ^._id))    ] | order(publishedAt desc, _id asc)[0] {title, "slug": slug.current},    "next": *[      _type == "post"      && defined(slug.current)      && (publishedAt > ^.publishedAt || (publishedAt == ^.publishedAt && _id < ^._id))    ] | order(publishedAt asc, _id desc)[0] {title, "slug": slug.current},    "related": *[      _type == "post"      && defined(slug.current)      && _id != ^._id      && count(categories[@._ref in ^.^.categories[]._ref]) > 0    ] | order(publishedAt desc, _id asc)[0...3] {    title,  "slug": slug.current,  publishedAt,  "categories": categories[]->{title, "slug": slug.current},  coverImage {  asset,  hotspot,  crop,  alt}}  }
 export type POST_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -726,12 +719,10 @@ export type POST_QUERY_RESULT = {
     slug: string;
   } | null;
   related: Array<{
-    _id: string;
     title: string;
     slug: string;
     publishedAt: string;
     categories: Array<{
-      _id: string;
       title: string;
       slug: string;
     }> | null;
@@ -748,12 +739,12 @@ export type POST_QUERY_RESULT = {
 declare global {
   interface SanityQueries {
     '\n  *[_id == "siteSettings"][0] {\n    title,\n    description,\n    language,\n    shareImage {asset, hotspot, crop},\n    "favicon": favicon.asset->url,\n    logo {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    navigation[] {_key, label, href},\n    navCta {label, href},\n    footerColumns[] {\n      _key,\n      title,\n      links[] {_key, label, href}\n    },\n    footerWordmark {\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    copyright,\n    footerNote,\n    footerBadge {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    notFound {\n      code,\n      heading,\n      text,\n      cta {label, href}\n    },\n    labels {\n      skipToContent,\n      mainNavigation,\n      openMenu,\n      closeMenu,\n      opensInNewTab\n    },\n  }\n': SITE_SETTINGS_QUERY_RESULT;
-    '\n  *[_id == "blogPage"][0] {\n    heading,\n    postsHeading,\n    featuredCtaLabel,\n    allPostsLabel,\n    filtersLabel,\n    postCtaLabel,\n    loadMoreLabel,\n    postsPerPage,\n    "featuredPost": coalesce(\n      featuredPost->{\n  \n  \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{_id, title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n,\n  excerpt\n},\n      *[_type == "post" && defined(slug.current)]\n        | order(publishedAt desc, _id asc)[0] {\n  \n  \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{_id, title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n,\n  excerpt\n}\n    )\n  }\n': BLOG_PAGE_QUERY_RESULT;
-    '\n    *[_type == "category" && defined(slug.current)]\n    | order(title asc) {\n      _id,\n      title,\n      "slug": slug.current\n    }\n  ': CATEGORIES_QUERY_RESULT;
-    '\n    *[\n      _type == "post"\n      && defined(slug.current)\n      && _id != $excludeId\n      && (!defined($categoryId)\n      || $categoryId in categories[]._ref)\n    ] | order(publishedAt desc, _id asc)[0...100] { \n  \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{_id, title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n }\n  ': POSTS_QUERY_RESULT;
+    '\n  *[_id == "blogPage"][0] {\n    heading,\n    postsHeading,\n    featuredCtaLabel,\n    allPostsLabel,\n    filtersLabel,\n    postCtaLabel,\n    loadMoreLabel,\n    postsPerPage,\n    "featuredPost": coalesce(\n      featuredPost->{\n  \n  \n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n,\n  excerpt\n},\n      *[_type == "post" && defined(slug.current)]\n        | order(publishedAt desc, _id asc)[0] {\n  \n  \n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n,\n  excerpt\n}\n    )\n  }\n': BLOG_PAGE_QUERY_RESULT;
+    '\n    *[_type == "category" && defined(slug.current)]\n    | order(title asc) {\n      title,\n      "slug": slug.current\n    }\n  ': CATEGORIES_QUERY_RESULT;
+    '\n    *[\n      _type == "post"\n      && defined(slug.current)\n      && slug.current != $excludeSlug\n      && (!defined($categoryId)\n      || $categoryId in categories[]._ref)\n    ] | order(publishedAt desc, _id asc)[0...100] { \n  \n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n }\n  ': POSTS_QUERY_RESULT;
     '\n  *[_type == "post" && defined(slug.current)].slug.current\n': POST_SLUGS_QUERY_RESULT;
     '\n  *[_id == "blogPage"][0] {\n    backLabel,\n    previousLabel,\n    nextLabel,\n    relatedHeading,\n    postCtaLabel\n  }\n': POST_LABELS_QUERY_RESULT;
-    '\n  *[_type == "post" && slug.current == $slug][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    publishedAt,\n    excerpt,\n    intro,\n    coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n},\n    "authors": authors[]->{_id, name},\n    "categories": categories[]->{_id, title, "slug": slug.current},\n    body[] {\n      ...,\n      _type == "image" => {\n  asset,\n  hotspot,\n  crop,\n  alt\n, caption}\n    },\n    "previous": *[\n      _type == "post"\n      && defined(slug.current)\n      && (publishedAt < ^.publishedAt || (publishedAt == ^.publishedAt && _id > ^._id))\n    ] | order(publishedAt desc, _id asc)[0] {title, "slug": slug.current},\n    "next": *[\n      _type == "post"\n      && defined(slug.current)\n      && (publishedAt > ^.publishedAt || (publishedAt == ^.publishedAt && _id < ^._id))\n    ] | order(publishedAt asc, _id desc)[0] {title, "slug": slug.current},\n    "related": *[\n      _type == "post"\n      && defined(slug.current)\n      && _id != ^._id\n      && count(categories[@._ref in ^.^.categories[]._ref]) > 0\n    ] | order(publishedAt desc, _id asc)[0...3] {\n  \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{_id, title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n}\n  }\n': POST_QUERY_RESULT;
+    '\n  *[_type == "post" && slug.current == $slug][0] {\n    _id,\n    title,\n    "slug": slug.current,\n    publishedAt,\n    excerpt,\n    intro,\n    coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n},\n    "authors": authors[]->{_id, name},\n    "categories": categories[]->{_id, title, "slug": slug.current},\n    body[] {\n      ...,\n      _type == "image" => {\n  asset,\n  hotspot,\n  crop,\n  alt\n, caption}\n    },\n    "previous": *[\n      _type == "post"\n      && defined(slug.current)\n      && (publishedAt < ^.publishedAt || (publishedAt == ^.publishedAt && _id > ^._id))\n    ] | order(publishedAt desc, _id asc)[0] {title, "slug": slug.current},\n    "next": *[\n      _type == "post"\n      && defined(slug.current)\n      && (publishedAt > ^.publishedAt || (publishedAt == ^.publishedAt && _id < ^._id))\n    ] | order(publishedAt asc, _id desc)[0] {title, "slug": slug.current},\n    "related": *[\n      _type == "post"\n      && defined(slug.current)\n      && _id != ^._id\n      && count(categories[@._ref in ^.^.categories[]._ref]) > 0\n    ] | order(publishedAt desc, _id asc)[0...3] {\n  \n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n}\n  }\n': POST_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
