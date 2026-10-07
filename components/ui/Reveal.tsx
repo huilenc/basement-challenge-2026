@@ -36,8 +36,8 @@ export function Reveal({ className, children }: RevealProps) {
       viewport={{ once: true, amount: 0.25 }}
       // The reveal runs at a steady pace, so the static has time to be seen.
       transition={{
-        "--progress": { duration: 4, ease: "linear" },
-        y: { duration: 3, ease: [0.22, 1, 0.36, 1] },
+        "--progress": { duration: 2, ease: "linear" },
+        y: { duration: 2, ease: [0.22, 1, 0.36, 1] },
       }}
       onUpdate={(latest) => {
         const progress = Number(latest["--progress"]);
