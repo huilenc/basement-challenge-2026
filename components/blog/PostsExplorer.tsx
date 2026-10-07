@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { clsx } from "clsx";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
@@ -17,6 +17,24 @@ const THREE_COLUMN_ROW = 3;
 const STAGGER = 0.05;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+// The chosen category lives in the address, as `?category=<slug>`, so a
+// filtered view can be shared, reloaded and reached with the back button.
+const CATEGORY_PARAM = "category";
+const CATEGORY_CHANGE = "categorychange";
+
+function subscribeToAddress(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(CATEGORY_CHANGE, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(CATEGORY_CHANGE, onChange);
+  };
+}
+
+function categoryInAddress() {
+  return new URLSearchParams(window.location.search).get(CATEGORY_PARAM);
+}
+
 function imageFor(index: number) {
   if (index < TWO_COLUMN_ROW) return "always";
   if (index < THREE_COLUMN_ROW) return "wide";
@@ -27,6 +45,8 @@ type PostsExplorerProps = {
   posts: Post[];
   categories: CATEGORIES_QUERY_RESULT;
   pageSize: number;
+  /** Language code from Site settings, for the dates. */
+  locale?: string | null;
   labels: {
     filters: string | null;
     allPosts: string | null;
@@ -37,22 +57,29 @@ type PostsExplorerProps = {
 
 /**
  * Category filters, the post grid and "load more". Filtering and paging
- * happen in the browser over the posts the server already sent.
+ * happen in the browser over the posts the server already sent, and the
+ * chosen category is kept in the address.
  */
 export function PostsExplorer({
   posts,
   categories,
   pageSize,
+  locale,
   labels
 }: PostsExplorerProps) {
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(pageSize);
+  // The server renders every post: it cannot see the address of a static page.
+  const slug = useSyncExternalStore(subscribeToAddress, categoryInAddress, () => null);
+  const categoryId = categories.find((category) => category.slug === slug)?._id ?? null;
+
+  // How far "load more" has gone, for the category it was pressed in.
+  // Changing category starts over without an effect.
+  const [paging, setPaging] = useState({ categoryId, count: pageSize, enterFrom: 0 });
+  const current = paging.categoryId === categoryId ? paging : { categoryId, count: pageSize, enterFrom: 0 };
+  const visibleCount = current.count;
+  const enterFrom = current.enterFrom;
   const listRef = useRef<HTMLUListElement>(null);
   // Index of the first card added by "load more", waiting to receive focus.
   const focusIndexRef = useRef<number | null>(null);
-
-  // Cards from this index on are new, and enter one after another.
-  const [enterFrom, setEnterFrom] = useState(0);
 
   // "Load more" can remove itself, which would drop focus back to the page start.
   useEffect(() => {
@@ -69,19 +96,22 @@ export function PostsExplorer({
 
   const loadMore = () => {
     focusIndexRef.current = visibleCount;
-    setEnterFrom(visibleCount);
-    setVisibleCount(visibleCount + pageSize);
+    // Cards from `enterFrom` on are new, and enter one after another.
+    setPaging({ categoryId, count: visibleCount + pageSize, enterFrom: visibleCount });
   };
 
-  const selectCategory = (id: string | null) => {
-    setCategoryId(id);
-    setEnterFrom(0);
-    setVisibleCount(pageSize);
+  const selectCategory = (nextSlug: string | null) => {
+    const address = new URL(window.location.href);
+    if (nextSlug) address.searchParams.set(CATEGORY_PARAM, nextSlug);
+    else address.searchParams.delete(CATEGORY_PARAM);
+
+    window.history.pushState(null, "", address);
+    window.dispatchEvent(new Event(CATEGORY_CHANGE));
   };
 
   const filters = [
-    { id: null, label: labels.allPosts },
-    ...categories.map((category) => ({ id: category._id, label: category.title })),
+    { id: null, slug: null, label: labels.allPosts },
+    ...categories.map((category) => ({ id: category._id, slug: category.slug, label: category.title })),
   ];
 
   return (
@@ -99,7 +129,7 @@ export function PostsExplorer({
               key={filter.id ?? "all"}
               type="button"
               aria-pressed={active}
-              onClick={() => selectCategory(filter.id)}
+              onClick={() => selectCategory(filter.slug)}
               className={clsx(
                 "cursor-pointer font-mono text-label whitespace-nowrap uppercase transition-colors duration-200 hover:text-fg",
                 active ? "text-fg" : "text-muted",
@@ -151,6 +181,7 @@ export function PostsExplorer({
                 post={post}
                 image={imageFor(index)}
                 ctaLabel={labels.postCta}
+                locale={locale}
               />
             </m.li>
           ))}
