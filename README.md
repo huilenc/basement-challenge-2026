@@ -70,10 +70,13 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 - Filtering and "load more": cards fade and rise in one after another, fade out, and slide to their new place.
 - Card borders catch the light on the side facing the mouse, and the light travels along the edge as the mouse moves.
 - Main buttons: the glow of the Figma button appears on hover and keeps rippling while the hover lasts. They shrink slightly when pressed.
-- Card buttons slide an arrow out when their card is hovered or focused. The "go back" arrow slides left.
+- Card buttons, and the previous and next links of a post, slide an arrow out when hovered or focused. The "go back" arrow slides left.
 - The hero glow gives off slow waves of light, like a low sun.
+- Related posts can be grabbed and thrown with the mouse: the row keeps gliding after release and slows to a stop at its ends. Touch, the wheel and the keyboard scroll it as usual.
 - The footer wordmark tunes in through television static when it scrolls into view.
-- The not-found page has a huge "404" behind its text that tunes in the same way.
+- The posts section is dark while the visitor is elsewhere on the page and fades to light while it holds the middle of the window, then back to dark once the footer takes over.
+- A line under the active category filter slides to the next one and takes its width.
+- The not-found page has a huge "404" behind its text that tunes in the same way. Its footer wordmark stays plain there, so the page has one such effect and not two.
 - Every animation holds still, or becomes a plain fade, when the visitor asks for reduced motion.
 
 **Accessibility**
@@ -109,21 +112,86 @@ It needs a `.env.local` with `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SA
 
 ## Technical Decisions
 
+**Rendering**
+- Pages are static and refresh when content changes. A Sanity webhook calls `/api/revalidate`, which refreshes every page that reads the changed document type, so an edit shows on the next visit. As a safety net, content is also re-fetched at most every 60 seconds. A blog is the same for every visitor, so serving ready-made HTML is the fastest option and the best one for search engines. Rendering on each request, or a live connection to Sanity, would cost speed and ship the Sanity client to the browser.
+- The webhook is signed with a shared secret and refreshes by document type, not by page. Fewer moving parts, and a change to a category or to Site settings reaches every page that shows it.
+- Reads skip Sanity's CDN. The webhook already says when content changed, and the CDN can lag a few seconds behind, which would refresh a page with the old content.
+- Components run on the server unless they need the browser. The client components are small leaves: the menu, the post explorer, the active nav link, the labels and Motion providers, links that read a label, the image, and the animated pieces. Everything else, pages included, ships no JavaScript of its own.
+- Category filtering and "load more" run in the browser over posts the server already sent. It is instant and needs no request. See Trade-offs for its limit.
+- The chosen category is written to the address with the browser's history API and read back with `useSyncExternalStore`. Reading it on the server, or with `useSearchParams`, would stop the blog page from being static.
+- The not-found page is reached through a catch-all route inside the site's layout. Next's default for unknown addresses renders outside it, without the header and footer.
+- `/` redirects to `/blog`, because the design has no home page.
+
+**Content model**
+- Two single documents, Blog page and Site settings, hold everything that is not a post: headings, labels, navigation, footer, logo, favicon, sharing image, language and not-found copy. The header and footer hold no content of their own.
+- Interface text that is never seen, such as the skip link, the navigation's name, the menu button's names and the "opens in a new tab" notice, is content too. It comes from Sanity through a context, so client components do not need it passed down.
+- Links are one object type, used everywhere, with a label and an address checked in the Studio. One component renders them: internal paths navigate in place, external ones open in a new tab and say so.
+- The featured post is an editor's pick with a fallback to the newest post, so the hero is never empty.
+- Posts and categories are identified by their slug in the pages, not their id. The whole list travels to the browser for filtering, and ids are long random strings that add weight.
+- Line breaks an editor types in a title are stored by Sanity as a special character. They are turned into real line breaks, so the headings can break where the design does without hard-coding it.
+- GROQ queries are typed with Sanity TypeGen, and CI fails if the generated types are out of date.
+- The site's language is a setting. It sets `lang` on the page and the date format, with a fallback to English if the code is not valid.
+- The framing of a cover is set in Sanity with its crop and hotspot. The post "Creating Daylight - The Devex" uses the original image from the Figma, framed there to match both the post page and the featured card.
+
+**Design system**
+- Design tokens live in Tailwind's theme. A dark and a light theme are applied per section, so a component reads the same token and gets the right color wherever it sits.
 - The `Text` component's `variant` prop sets the visual style of all typography and the `as` prop sets the HTML element, so appearance and semantics are chosen independently.
-- The header holds no content of its own. The site title and description, the logo with its alternative text, and the interface labels (skip link, navigation name, menu button, new-tab notice) all come from the Site settings document.
-- Posts on the grid are sorted by publish date, newest first. Following the Figma, the first row displays cover images and the rest are text-only.
+- Buttons are a function that returns classes, not a component. The same look applies to a link, a button or a decorative span without wrapping one in another.
+- Effects that Tailwind has no utility for (the navbar surface, card shadows, masks, the hero gradient) are named utilities in `globals.css`, used like any other class.
+- Posts on the grid are sorted by publish date, newest first. Following the Figma, the first row displays cover images and the rest are text-only. "First row" follows the number of columns on screen.
+- Layout measurements in the Figma are not standardized. The page container is 1436 px wide with 32 px gutters (12 px on phones), taken from the blog frame, and the footer has its own slightly wider container, as in its component. Spacing uses Tailwind's scale, with the odd values of the design kept where they matter.
 - On mobile, the footer wordmark fits the screen and reads "basement." in full, as it does on desktop. The Figma mobile frame lets it run past the right edge and cuts the last characters.
-- Pages are static and refresh when content changes. A Sanity webhook calls `/api/revalidate`, which refreshes every page that reads the changed document type, so an edit shows on the next visit. As a safety net, content is also re-fetched at most every 60 seconds. This keeps the Sanity client out of the browser, which a live connection would need.
-- Motion's animation engine loads after the first paint: on the visitor's first input, or two seconds after the page has loaded. Until then animated elements render as plain HTML. Loaded up front it cost four points of Lighthouse performance; deferred it costs one. A page with an animation on screen from the start, like the not-found page, asks for it at once.
-- The favicon is a Site settings field, like the logo.
-- Main buttons are flat at rest and show the glow of the Figma button on hover. The Figma component has no hover state, so its glow became one.
 - The hero glow is centered on the page. In the Figma desktop frame its ellipse sits 37 px left of center, which reads as a mistake next to the centered featured card.
+- Main buttons are flat at rest and show the glow of the Figma button on hover. The Figma component has no hover state, so its glow became one.
+- The favicon is a Site settings field, like the logo.
+
+**Images**
+- Images go through `next/image` with a loader that points at Sanity's image CDN, which already resizes and picks the format. Next's own optimizer is skipped, so nothing is processed twice.
+- Image addresses are built from the project id alone. Importing the Sanity client to build them would ship it to the browser.
+- The image a page opens with is preloaded and decoded in step with the first paint. Without that, a reload flashed its blur preview before the cached image.
+- Link previews use the post's cover cropped to 1200 × 630 as a JPEG, because not every crawler reads newer formats.
+
+**Interactions**
+- Motion handles what needs gestures, elements entering and leaving, or layout: the menu, the post grid, the card borders, the hero glow, the static reveals. Hover and focus states are CSS, because they must work before any JavaScript loads and cost nothing.
+- Motion's animation engine loads after the first paint: on the visitor's first input, or two seconds after the page has loaded. Until then animated elements render as plain HTML. Loaded up front it cost four points of Lighthouse performance; deferred it costs one. A page that opens already scrolled, or with an animation on screen from the start like the not-found page, asks for it at once.
+- Components use Motion's light `m` elements in strict mode, which throws an error if the full version is used by mistake and the saving is lost.
+- Anything that animates without stopping moves only transforms and opacity, which the browser composites without redrawing. A first version of the hero's static redrew a large layer several times a second and dropped the page to 7 frames per second; it was removed.
+- The card border light and the hero's waves use motion values, which update the page without re-rendering React.
+- Television static and the button's rippling glow are SVG filters. The static is driven by one number that Motion animates from 0 to 1, and the filter is removed when it ends.
+- Dragging related posts is added on top of an ordinary scroll box, not built in place of one. Touch, the keyboard, the wheel and a page without JavaScript keep working, and only the mouse gesture depends on Motion. The glide stops at the ends without bouncing, as a scroll box does.
+- The reading progress bar is CSS alone, tied to the scroll position. A library would add weight for the same result.
+- The posts section changes theme with CSS alone. A scroll-driven animation keeps a custom property that says whether the section holds the middle of the window, and a style query picks the theme from it. Theme colors are registered custom properties, which is what lets them fade. A first version did this in JavaScript: the server had to send one theme and the browser corrected it a moment later, which flashed on every reload. CSS knows the scroll position before the first paint.
+- That change is instant for the first second after a page opens. A reload paints at the top and then jumps to where the visitor was, and the jump would otherwise play as a fade.
+- The Figma shows the posts section light. It is served light to browsers without scroll-driven animations, and it is light whenever it is the section being read.
+- Reduced motion is handled in one place for movement, and case by case where an effect is not movement: continuous animations hold still, the static reveal is skipped, and the rippling glow becomes the still one.
+- The hero glow is excluded from scroll anchoring. It never stops resizing, and a browser that restored the scroll position against it on reload landed in the wrong place.
+- GSAP was not added. Motion already covers the interactions, and a second animation library would be more JavaScript for no new capability.
+- There is no entrance animation on the hero and no loading screen. The hero is the first thing painted, and hiding it until the engine loads would delay it. Pages are static and prefetched, so a loading screen would almost never show.
+
+**Accessibility**
+- The whole card is clickable through one link, its title, stretched over the card. A screen reader hears one link per post, not a link wrapped around a whole card.
+- The focus ring is one rule for the whole site, in the text color of the section it is in, so it contrasts on dark and light. On cards it is drawn around the card.
+- After "load more", focus moves to the first new post. The button can remove itself, which would otherwise drop focus to the top of the page.
+- Scroll boxes get padding for the focus ring, which they would clip, and the fade over related posts lifts while a card has keyboard focus.
+
+**Performance**
+- The first response is kept small. A server sends about 14 kB before waiting for the browser to answer, and a page that fits arrives one round trip sooner. That is why blur previews are tiny and only on the first image, and why ids are not sent.
+- Measurements are medians of several Lighthouse runs on a production build, because single runs vary by several points.
+
+**Testing and CI**
+- Tests are end to end, with Playwright, on what the brief asks for and what broke during the build: keyboard navigation, sideways overflow, and the category filter in the address. There are no unit tests: the site has almost no logic of its own to isolate.
+- CI has three workflows. Lint and the type check run on every push. Lighthouse and Playwright run against each Vercel preview, where performance only warns, because preview servers are slower, and SEO is checked audit by audit, because previews are deliberately hidden from search engines. Production is held to thresholds on all four categories.
 
 ## Trade-offs
+- Filtering runs over at most the 100 newest posts, all sent with the page. For a blog of this size it is the fastest option. A much larger one would need paging on the server.
 - Only the image a page opens with (the featured post's cover, a post's cover) has a blur preview. It is a 16 px version generated on the server, about 0.2 kB, where Sanity's stored preview weighs 1.4 kB. Images further down load lazily before they scroll into view, so they go without one. A preview travels twice in the HTML, and keeping them small lets the first response fit in the server's first round of packets, which took about 150 ms off the first paint on a slow connection.
+- Decorations that arrive through static (the footer wordmark, the "404") stay hidden until Motion's engine loads. If JavaScript fails they do not appear. Nothing a visitor has to read is animated this way.
+- The reading progress bar needs scroll-driven animations in CSS. Browsers without them show no bar.
+- The same goes for the posts section's change of theme: browsers without scroll-driven animations and style queries show it light at all times, as in the Figma.
+- The rippling button glow and the static were checked in Chromium only.
 - The arrows next to "Go back" and on the card buttons ship with the code. They are decoration, hidden from screen readers, and the labels beside them come from Sanity.
 - The menu icon ships with the code instead of Sanity. It is part of the menu button's design, and this way we can animate it freely.
-
+- Animation timings, routes and the quotation marks around pull quotes are in the code. They are behavior and typography, not content.
 
 ## Caveats
 - The mobile menu dropdown has no frame in the Figma file. It reuses the navbar's surface and lists the same links and button.
