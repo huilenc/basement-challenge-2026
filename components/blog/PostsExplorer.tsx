@@ -68,13 +68,14 @@ export function PostsExplorer({
   labels
 }: PostsExplorerProps) {
   // The server renders every post: it cannot see the address of a static page.
-  const slug = useSyncExternalStore(subscribeToAddress, categoryInAddress, () => null);
-  const categoryId = categories.find((category) => category.slug === slug)?._id ?? null;
+  const requested = useSyncExternalStore(subscribeToAddress, categoryInAddress, () => null);
+  // An address can name a category that does not exist: then every post shows.
+  const categorySlug = categories.some((category) => category.slug === requested) ? requested : null;
 
   // How far "load more" has gone, for the category it was pressed in.
   // Changing category starts over without an effect.
-  const [paging, setPaging] = useState({ categoryId, count: pageSize, enterFrom: 0 });
-  const current = paging.categoryId === categoryId ? paging : { categoryId, count: pageSize, enterFrom: 0 };
+  const [paging, setPaging] = useState({ categorySlug, count: pageSize, enterFrom: 0 });
+  const current = paging.categorySlug === categorySlug ? paging : { categorySlug, count: pageSize, enterFrom: 0 };
   const visibleCount = current.count;
   const enterFrom = current.enterFrom;
   const listRef = useRef<HTMLUListElement>(null);
@@ -89,15 +90,15 @@ export function PostsExplorer({
     listRef.current?.children[index]?.querySelector("a")?.focus();
   }, [visibleCount]);
 
-  const matching = categoryId
-    ? posts.filter((post) => post.categories?.some((category) => category._id === categoryId))
+  const matching = categorySlug
+    ? posts.filter((post) => post.categories?.some((category) => category.slug === categorySlug))
     : posts;
   const visible = matching.slice(0, visibleCount);
 
   const loadMore = () => {
     focusIndexRef.current = visibleCount;
     // Cards from `enterFrom` on are new, and enter one after another.
-    setPaging({ categoryId, count: visibleCount + pageSize, enterFrom: visibleCount });
+    setPaging({ categorySlug, count: visibleCount + pageSize, enterFrom: visibleCount });
   };
 
   const selectCategory = (nextSlug: string | null) => {
@@ -110,8 +111,8 @@ export function PostsExplorer({
   };
 
   const filters = [
-    { id: null, slug: null, label: labels.allPosts },
-    ...categories.map((category) => ({ id: category._id, slug: category.slug, label: category.title })),
+    { slug: null, label: labels.allPosts },
+    ...categories.map((category) => ({ slug: category.slug, label: category.title })),
   ];
 
   return (
@@ -122,21 +123,29 @@ export function PostsExplorer({
         className="-mx-3 -my-2 flex gap-6 overflow-x-auto px-4.5 py-2 scrollbar-none md:-mx-2 md:gap-10 md:px-2"
       >
         {filters.map((filter) => {
-          const active = filter.id === categoryId;
+          const active = filter.slug === categorySlug;
 
           return (
             <button
-              key={filter.id ?? "all"}
-              type="button"
-              aria-pressed={active}
-              onClick={() => selectCategory(filter.slug)}
-              className={clsx(
-                "cursor-pointer font-mono text-label whitespace-nowrap uppercase transition-colors duration-200 hover:text-fg",
-                active ? "text-fg" : "text-muted",
-              )}
-            >
-              {filter.label}
-            </button>
+                key={filter.slug ?? "all"}
+                type="button"
+                aria-pressed={active}
+                onClick={() => selectCategory(filter.slug)}
+                className={clsx(
+                  "relative cursor-pointer font-mono text-label whitespace-nowrap uppercase transition-colors duration-200 hover:text-fg",
+                  active ? "text-fg" : "text-muted",
+                )}
+              >
+                {filter.label}
+                {active && (
+                  <m.span
+                    layoutId="active-filter"
+                    aria-hidden
+                    transition={{ duration: 0.3, ease: EASE }}
+                    className="absolute inset-x-0 -bottom-1 h-px bg-fg"
+                  />
+                )}
+              </button>
           );
         })}
       </div>
@@ -148,7 +157,7 @@ export function PostsExplorer({
         >
           {visible.map((post, index) => (
             <m.li
-              key={post._id}
+              key={post.slug}
               layout="position"
               initial={{
                 opacity: 0,
