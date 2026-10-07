@@ -32,6 +32,8 @@ function pageIsSettled() {
 
     FIRST_INPUT.forEach((type) => window.addEventListener(type, done, options));
 
+    // A reload restores the scroll position before any listener is attached.
+    if (window.scrollY > 0) return done();
     const wait = () => window.setTimeout(done, QUIET_DELAY);
     if (document.readyState === "complete") wait();
     else window.addEventListener("load", wait, { once: true });
