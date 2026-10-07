@@ -3,10 +3,10 @@ import { clsx } from "clsx";
 import { POSTS_QUERY_RESULT } from "@/sanity.types";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
-import { buttonStyles } from "@/components/ui/buttonStyles";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
+import { CardCta } from "@/components/ui/CardCta";
 import { GlassCard } from "../ui/GlassCard";
 
 export type Post = POSTS_QUERY_RESULT[number];
@@ -79,7 +79,7 @@ export function PostCard({
       </Text>
 
       <Text as={headingLevel} variant="h2" className="mt-2 md:mt-4">
-        <Link href={`/blog/${post.slug}`} className="whitespace-pre-line after:absolute after:inset-0">
+        <Link href={`/blog/${post.slug}`} className="whitespace-pre-line outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-fg">
           {withLineBreaks(post.title)}
         </Link>
       </Text>
@@ -95,9 +95,7 @@ export function PostCard({
       )}
 
       {ctaLabel && (
-        <span aria-hidden className={buttonStyles(tones[tone].button, "mt-8 self-start md:mt-auto")}>
-          {ctaLabel}
-        </span>
+        <CardCta label={ctaLabel} variant={tones[tone].button} className="mt-8 self-start md:mt-auto" />
       )}
     </GlassCard>
   );

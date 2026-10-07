@@ -63,7 +63,7 @@ GlassCardProps) {
       onPointerEnter={onPointerEnter}
       onPointerMove={onPointerMove}
       onPointerLeave={() => opacity.set(0)}
-      className={`relative transition-[border-color] duration-300 hover:border-transparent ${className ?? ""}`}
+      className={`group relative transition-[border-color] duration-300 hover:border-transparent ${className ?? ""}`}
     >
       <m.div
         aria-hidden

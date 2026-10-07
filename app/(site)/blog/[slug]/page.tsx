@@ -15,6 +15,7 @@ import { PostBody } from "@/components/blog/PostBody";
 import { PostPagination } from "@/components/blog/PostPagination";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { Container } from "@/components/ui/Container";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { SiteLink } from "@/components/ui/SiteLink";
@@ -69,9 +70,9 @@ export default async function PostPage({
           <div className="border-b border-basement-grey pb-2 font-mono text-label uppercase">
             <Link
               href="/blog"
-              className="transition-colors duration-200 hover:text-accent"
+              className="group transition-colors duration-200 hover:text-accent"
             >
-              <span aria-hidden>← </span>
+              <ArrowIcon direction="left" className="mr-2 inline-block -translate-y-px transition-transform duration-200 group-hover:-translate-x-1 group-focus-visible:-translate-x-1" />
               {labels.backLabel}
             </Link>
           </div>
