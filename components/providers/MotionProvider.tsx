@@ -34,6 +34,8 @@ function pageIsSettled() {
 
     // A reload restores the scroll position before any listener is attached.
     if (window.scrollY > 0) return done();
+    // A page whose animation is on screen from the start asks for the engine at once.
+    if (document.querySelector("[data-animate-at-once]")) return done();
     const wait = () => window.setTimeout(done, QUIET_DELAY);
     if (document.readyState === "complete") wait();
     else window.addEventListener("load", wait, { once: true });
