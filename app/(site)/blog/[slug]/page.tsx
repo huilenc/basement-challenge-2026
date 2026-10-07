@@ -50,10 +50,12 @@ export async function generateMetadata({
   const settings = await getSiteSettings();
   const title = withLineBreaks(post.title).replace(/\n/g, " ");
 
+  // A post without an excerpt is described by the site's own description.
+  const description = post.excerpt || settings?.description || undefined;
+
   return {
     title,
-    // Without an excerpt the page keeps the site's description.
-    description: post.excerpt ?? undefined,
+    description,
     // The preview a link shows when shared: the post's own cover.
     alternates: { canonical: `/blog/${slug}`, types: FEED },
     openGraph: {
@@ -62,7 +64,7 @@ export async function generateMetadata({
       siteName: settings?.name ?? undefined,
       locale: previewLocale(settings?.language),
       title,
-      description: post.excerpt ?? undefined,
+      description,
       publishedTime: post.publishedAt,
       modifiedTime: post._updatedAt,
       authors: post.authors?.map((author) => author.name),
