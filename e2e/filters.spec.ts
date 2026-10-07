@@ -11,11 +11,19 @@ test("a category filter is kept in the address and survives a reload", async ({ 
   await filter.click();
   await expect(filter).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/[?&]category=[^&]+/);
+
+  // Counted after the reload, where nothing is animating. Right after a click,
+  // the cards that are leaving are still in the page while they fade out.
+  await page.reload();
+  await expect(filter).toHaveAttribute("aria-pressed", "true");
   const filtered = await page.locator(cards).count();
   expect(filtered).toBeLessThanOrEqual(all);
 
-  await page.reload();
-  await expect(page.locator(filters).nth(1)).toHaveAttribute("aria-pressed", "true");
+  // The same filter gives the same posts without a reload. `toHaveCount` waits
+  // for the cards that are leaving to be gone.
+  await page.locator(filters).first().click();
+  await expect(page.locator(cards)).toHaveCount(all);
+  await filter.click();
   await expect(page.locator(cards)).toHaveCount(filtered);
 });
 
