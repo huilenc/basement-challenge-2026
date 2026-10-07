@@ -26,6 +26,7 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 **Blog page**
 - Featured post picked by an editor, falling back to the newest post when none is picked.
 - Category filters that work in the browser over the posts already loaded, with no extra request.
+- The chosen category is kept in the address (`/blog?category=branding`), so a filtered view can be shared, reloaded and undone with the back button.
 - Grid of one, two or three columns by screen width. Cards in the first row show their cover image, however many columns that row has.
 - "Load more" in pages whose size is set in Sanity.
 - The whole card is clickable through a single link, its title.
@@ -36,12 +37,14 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 - Related posts that share a category: a row that scrolls sideways and fades at the edge on desktop, a stack on phones.
 - Reading progress bar along the top of the window, drawn with CSS alone.
 - Page title and description for search engines taken from the post.
+- A link preview for social networks and chats: the post's cover, title and excerpt. Other pages use the sharing image from Site settings.
 
 **Content in Sanity**
 - Documents: post, author and category.
 - Blog page (single document): hero heading, featured post, posts heading, posts per page, and every label on the blog and post pages (filters, buttons, "go back", previous, next, related).
-- Site settings (single document): site title and description, favicon, logo with alternative text, navigation, header button, footer columns, wordmark, copyright, note and badge, not-found copy, and interface labels (skip link, navigation name, menu button, new-tab notice).
+- Site settings (single document): site title and description, language, sharing image, favicon, logo with alternative text, navigation, header button, footer columns, wordmark, copyright, note and badge, not-found code and copy, and interface labels (skip link, navigation name, menu button, new-tab notice).
 - Line breaks typed by an editor in a title are kept on the page.
+- The site's language is a setting: it sets the page language for browsers and screen readers, and how dates are written.
 - Links accept internal paths, full URLs and `mailto:`, checked in the Studio. External links open in a new tab and say so to screen readers.
 - Studio hosted at its own address, with single documents pinned in the sidebar, fields grouped in tabs, and a description on every field that needs one.
 - Queries are typed end to end with Sanity TypeGen.
@@ -93,7 +96,7 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 
 **Quality**
 - GitHub Actions: lint and a check that the generated Sanity types are up to date on every push; Lighthouse and Playwright against each Vercel preview; Lighthouse against production with thresholds on all four categories.
-- Playwright tests: the skip link, the mobile menu by keyboard, and no sideways overflow on the blog and a post at twelve widths.
+- Playwright tests: the skip link, the mobile menu by keyboard, category filters in the address (reload, back button, unknown category), and no sideways overflow on the blog and a post at twelve widths.
 
 ## Running it
 
