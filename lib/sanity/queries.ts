@@ -31,6 +31,8 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_id == "siteSettings"][0] {
     title,
     description,
+    name,
+    url,
     language,
     shareImage {asset, hotspot, crop},
     "favicon": favicon.asset->url,
@@ -116,6 +118,22 @@ export const POST_SLUGS_QUERY = defineQuery(`
   *[_type == "post" && defined(slug.current)].slug.current
 `);
 
+// Every post as plain data, for the sitemap, the feed and the files written
+// for language models. `pt::text` turns rich text into plain text.
+export const POSTS_INDEX_QUERY = defineQuery(`
+  *[_type == "post" && defined(slug.current)] | order(publishedAt desc, _id asc) {
+    title,
+    "slug": slug.current,
+    publishedAt,
+    _updatedAt,
+    excerpt,
+    "authors": authors[]->name,
+    "categories": categories[]->title,
+    "intro": pt::text(intro),
+    "body": pt::text(body)
+  }
+`);
+
 export const POST_LABELS_QUERY = defineQuery(`
   *[_id == "blogPage"][0] {
     backLabel,
@@ -133,6 +151,7 @@ export const POST_QUERY = defineQuery(`
     title,
     "slug": slug.current,
     publishedAt,
+    _updatedAt,
     excerpt,
     intro,
     coverImage {${imageFields}},

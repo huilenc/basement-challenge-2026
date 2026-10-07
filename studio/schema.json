@@ -145,6 +145,20 @@
         },
         "optional": true
       },
+      "name": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": false
+      },
+      "url": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": false
+      },
       "language": {
         "type": "objectAttribute",
         "value": {
