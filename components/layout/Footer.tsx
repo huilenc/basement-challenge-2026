@@ -2,6 +2,7 @@ import Image from "next/image";
 import { clsx } from "clsx";
 import { SITE_SETTINGS_QUERY_RESULT } from "@/sanity.types";
 import { SiteLink } from "@/components/ui/SiteLink";
+import { Reveal } from "../ui/Reveal";
 
 type Settings = NonNullable<SITE_SETTINGS_QUERY_RESULT>;
 
@@ -63,7 +64,7 @@ export function Footer({
       )}
 
       {wordmark?.url && wordmark.width && wordmark.height && (
-        <div className={clsx(FOOTER_CONTAINER, "mt-17 md:mt-16.25")}>
+        <Reveal className={clsx(FOOTER_CONTAINER, "mt-17 md:mt-16.25")}>
           <Image
             src={wordmark.url}
             width={wordmark.width}
@@ -72,7 +73,7 @@ export function Footer({
             unoptimized
             className="h-auto w-full mask-wordmark opacity-[0.165] blur-[2px] md:blur-xs"
           />
-        </div>
+        </Reveal>
       )}
 
       {(copyright || note) && (
