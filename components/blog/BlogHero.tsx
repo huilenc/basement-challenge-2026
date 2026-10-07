@@ -28,6 +28,9 @@ export function BlogHero({
       {/* `overflow-anchor: none`: the glow never stops resizing, and a browser that restores the scroll position against it on reload lands in the wrong place. */}
       <HeroGlow className="absolute top-56 left-[-53.3%] -z-10 [overflow-anchor:none] h-133.75 w-[206.6%] md:top-99.75 md:left-[-13.75%] md:h-311 md:w-[127.5%]"
         />
+      {/* The glow leaves a faint, shifting tint at the foot of the hero. This fades it
+          to the page's black, so the hero meets the next section without a visible line. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-24 bg-linear-to-b from-transparent to-bg md:h-60" />
 
       <Container>
         <Text variant="display" className="max-w-89.5 whitespace-pre-line md:max-w-264.75">

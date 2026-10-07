@@ -29,7 +29,8 @@ type PostCardProps = {
 
 const tones = {
   light: {
-    card: "border-white/50 border-x-white/85 shadow-card",
+    // Read from the theme, so the card follows a section that changes theme.
+    card: "border-(--card-edge) border-x-(--card-edge-x) shadow-card",
     button: "secondary-light",
   },
   dark: {
@@ -90,7 +91,7 @@ export function PostCard({
       {post.categories && post.categories.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1 md:mt-4">
           {post.categories.map((category) => (
-            <li key={category._id}>
+            <li key={category.slug}>
               <Tag>{category.title}</Tag>
             </li>
           ))}

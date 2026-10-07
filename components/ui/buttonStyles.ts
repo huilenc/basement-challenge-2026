@@ -45,7 +45,7 @@ const variants = {
   ),
   "secondary-light": clsx(
     kinds.secondary,
-    "bg-basement-white text-basement-black"
+    "bg-(--chip) text-basement-black"
   ),
   "secondary-grey": clsx(
     kinds.secondary,
