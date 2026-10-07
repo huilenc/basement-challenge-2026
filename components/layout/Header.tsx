@@ -63,7 +63,7 @@ export function Header({
             <div className="hidden lg:block">
               <SiteLink
                 href={cta.href}
-                className={buttonStyles("main-dark-flat")}
+                className={buttonStyles("main-dark")}
               >
                 {cta.label}
               </SiteLink>

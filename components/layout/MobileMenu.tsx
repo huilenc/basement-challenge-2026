@@ -78,7 +78,7 @@ export function MobileMenu({
         aria-controls={panelId}
         aria-label={open ? labels?.closeMenu : labels?.openMenu}
         onClick={() => setOpen((value) => !value)}
-        className="-mr-4 flex h-10 items-center px-4"
+        className="-mr-4 flex h-10 cursor-pointer items-center px-4"
       >
         <svg aria-hidden overflow="visible" width="40" height="10.5" viewBox="0 0 40 10.5" fill="none" stroke="currentColor" className="text-basement-white">
           <m.path
@@ -154,7 +154,7 @@ export function MobileMenu({
           {cta && (
             <SiteLink
               href={cta.href}
-              className={buttonStyles("main-dark-flat", "mt-2 w-full")}
+              className={buttonStyles("main-dark", "mt-2 w-full")}
             >
               {cta.label}
             </SiteLink>
