@@ -63,8 +63,10 @@ export function Footer({
         </div>
       )}
 
+      {/* A page can ask for a plain wordmark with `data-plain-footer`, when it
+          already has static of its own. The `!` beats the reveal's inline styles. */}
       {wordmark?.url && wordmark.width && wordmark.height && (
-        <Reveal className={clsx(FOOTER_CONTAINER, "mt-17 md:mt-16.25")}>
+        <Reveal className={clsx(FOOTER_CONTAINER, "mt-17 in-[body:has([data-plain-footer])]:transform-none! in-[body:has([data-plain-footer])]:filter-none! md:mt-16.25")}>
           <Image
             src={wordmark.url}
             width={wordmark.width}

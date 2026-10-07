@@ -15,7 +15,7 @@ export default async function NotFound() {
   const content = settings?.notFound;
 
   return (
-    <section data-animate-at-once className="relative isolate flex min-h-[70svh] items-center overflow-hidden py-24 md:py-40">
+    <section data-animate-at-once data-plain-footer className="relative isolate flex min-h-[70svh] items-center overflow-hidden py-24 md:py-40">
       {/* Decoration: the code is also in the label below, as real text. */}
       {content?.code && (
         <Reveal className="pointer-events-none absolute right-0 bottom-0 -z-10 select-none md:right-8">
