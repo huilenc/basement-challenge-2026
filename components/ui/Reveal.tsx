@@ -33,7 +33,7 @@ export function Reveal({ className, children }: RevealProps) {
       // `--progress` is only a number for Motion to animate: `onUpdate` reads it.
       initial={{ "--progress": 0, y: 40 }}
       whileInView={{ "--progress": 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px 15% 0px" }}
+      viewport={{ once: true, amount: 0.25 }}
       // The reveal runs at a steady pace, so the static has time to be seen.
       transition={{
         "--progress": { duration: 4, ease: "linear" },
