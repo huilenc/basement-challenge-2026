@@ -89,7 +89,7 @@ export function PostsExplorer({
       <div
         role="group"
         aria-label={labels.filters ?? undefined}
-        className="-mx-3 flex gap-6 overflow-x-auto px-4.5 scrollbar-none md:mx-0 md:gap-10 md:px-0"
+        className="-mx-3 -my-2 flex gap-6 overflow-x-auto px-4.5 py-2 scrollbar-none md:-mx-2 md:gap-10 md:px-2"
       >
         {filters.map((filter) => {
           const active = filter.id === categoryId;
@@ -101,7 +101,7 @@ export function PostsExplorer({
               aria-pressed={active}
               onClick={() => selectCategory(filter.id)}
               className={clsx(
-                "font-mono text-label whitespace-nowrap uppercase transition-colors duration-200 hover:text-fg",
+                "cursor-pointer font-mono text-label whitespace-nowrap uppercase transition-colors duration-200 hover:text-fg",
                 active ? "text-fg" : "text-muted",
               )}
             >

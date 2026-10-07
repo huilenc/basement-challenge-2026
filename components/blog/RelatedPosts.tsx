@@ -26,8 +26,11 @@ export function RelatedPosts({
           <h2 className="text-h1 md:max-w-33.25">{heading}</h2>
         )}
 
-        {/* The row runs past the container to the right edge of the viewport. */}
-        <ul className="mt-3 flex flex-col gap-3 md:mt-0 md:mask-fade-right md:-mr-[max(2rem,calc((100vw-85.75rem)/2))] md:flex-row md:gap-8 md:overflow-x-auto md:pr-104.25 md:scrollbar-none">
+        {/* The row runs past the container to the right edge of the viewport.
+            Its padding leaves room for the focus ring, which a scroll box would clip,
+            and its scroll padding brings a focused card clear of the fade.
+            The fade lifts while a card has keyboard focus, so none is read through it. */}
+        <ul className="mt-3 flex flex-col gap-3 md:-mt-2 md:mask-fade-right md:has-[:focus-visible]:[mask-image:none] md:-mr-[max(2rem,calc((100vw-85.75rem)/2))] md:-mb-2 md:-ml-2 md:flex-row md:gap-8 md:overflow-x-auto md:py-2 md:pr-104.25 md:pl-2 md:scroll-pe-104.25 md:scrollbar-none">
           {posts.map((post) => (
             <li key={post._id} className="md:w-109 md:shrink-0">
               <PostCard
