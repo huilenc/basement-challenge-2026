@@ -47,6 +47,24 @@ export const siteSettings = defineType({
       description: 'Default description for search engines and social sharing.',
     }),
     defineField({
+      name: 'name',
+      title: 'Site name',
+      type: 'string',
+      group: 'general',
+      description:
+        'Short name of the site or brand. It follows a post title in the browser tab ("Post title | name") and names the publisher for search engines.',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'url',
+      title: 'Site address',
+      type: 'url',
+      group: 'general',
+      description:
+        'Public address of the site, such as https://example.com. Used for the sitemap, links in shared previews, and to tell search engines which address is the real one.',
+      validation: (rule) => rule.required().uri({scheme: ['https']}),
+    }),
+    defineField({
       name: 'language',
       type: 'string',
       group: 'general',

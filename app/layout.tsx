@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { shareImage } from "@/lib/sanity/image";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { FEED, getSiteUrl, previewLocale } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,17 +16,28 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getSiteSettings();
+  const [settings, url] = await Promise.all([getSiteSettings(), getSiteUrl()]);
 
   const image = settings?.shareImage?.asset ? shareImage(settings.shareImage) : undefined;
 
   return {
-    title: settings?.title,
+    // Lets every page below give its own address as a path.
+    metadataBase: new URL(url),
+    // A page's own title is followed by the site's name: "Post title | basement."
+    title: {
+      default: settings?.title ?? "",
+      template: settings?.name ? `%s | ${settings.name}` : "%s",
+    },
     description: settings?.description,
     icons: settings?.favicon ? { icon: settings.favicon } : undefined,
+    alternates: {
+      types: FEED,
+    },
     // The preview a link shows when shared. Posts replace it with their cover.
     openGraph: {
       type: "website",
+      siteName: settings?.name ?? undefined,
+      locale: previewLocale(settings?.language),
       title: settings?.title ?? undefined,
       description: settings?.description ?? undefined,
       images: image ? [image] : undefined,

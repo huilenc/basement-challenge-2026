@@ -7,6 +7,8 @@ import { blurPreview } from "@/lib/sanity/blurPreview";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { shareImage } from "@/lib/sanity/image";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { FEED, getSiteUrl, previewLocale } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
 import {
@@ -45,18 +47,26 @@ export async function generateMetadata({
   const post = await getPost(slug);
   if (!post) return {};
 
+  const settings = await getSiteSettings();
   const title = withLineBreaks(post.title).replace(/\n/g, " ");
 
   return {
     title,
-    description: post.excerpt,
+    // Without an excerpt the page keeps the site's description.
+    description: post.excerpt ?? undefined,
     // The preview a link shows when shared: the post's own cover.
+    alternates: { canonical: `/blog/${slug}`, types: FEED },
     openGraph: {
       type: "article",
+      url: `/blog/${slug}`,
+      siteName: settings?.name ?? undefined,
+      locale: previewLocale(settings?.language),
       title,
       description: post.excerpt ?? undefined,
       publishedTime: post.publishedAt,
+      modifiedTime: post._updatedAt,
       authors: post.authors?.map((author) => author.name),
+      tags: post.categories?.map((category) => category.title),
       images: [shareImage(post.coverImage)],
     },
   };
@@ -72,6 +82,7 @@ export default async function PostPage({
     getSiteSettings(),
   ]);
   const locale = settings?.language;
+  const url = await getSiteUrl();
 
   if (!post) notFound();
 
@@ -80,6 +91,22 @@ export default async function PostPage({
   return (
     <article className="pt-11 pb-10 md:pt-27 md:pb-27">
       <ReadingProgress />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: withLineBreaks(post.title).replace(/\n/g, " "),
+          description: post.excerpt,
+          image: [shareImage(post.coverImage).url],
+          datePublished: post.publishedAt,
+          dateModified: post._updatedAt,
+          inLanguage: locale,
+          author: post.authors?.map((author) => ({ "@type": "Person", name: author.name })),
+          articleSection: post.categories?.map((category) => category.title),
+          publisher: { "@type": "Organization", name: settings?.name, url },
+          mainEntityOfPage: `${url}/blog/${post.slug}`,
+        }}
+      />
 
       <Container>
         {labels?.backLabel && (

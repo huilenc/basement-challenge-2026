@@ -16,6 +16,7 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 - `/typekit`: every text style of the design, with its specification.
 - `/` redirects to `/blog`.
 - `/api/revalidate`: the endpoint Sanity calls when content changes.
+- `/robots.txt`, `/sitemap.xml`, `/feed.xml`, `/llms.txt` and `/llms-full.txt`, all generated from Sanity.
 
 **Layout**
 - Sticky, translucent header: logo, navigation with the current page marked, and a call-to-action button.
@@ -39,10 +40,20 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 - Page title and description for search engines taken from the post.
 - A link preview for social networks and chats: the post's cover, title and excerpt. Other pages use the sharing image from Site settings.
 
+**Search engines and agents**
+- Every page states its one canonical address, so a filtered blog (`/blog?category=…`) is not indexed as a separate page.
+- Page titles follow one pattern, "Post title | site name", with the site name from Sanity.
+- Link previews carry the address, site name, language, and for a post its publish and update dates, authors and categories.
+- Structured data (JSON-LD): `Blog` on the blog page, and `BlogPosting` on each post with headline, dates, authors, cover and publisher.
+- `sitemap.xml` lists the blog and every post with its last change. `robots.txt` points to it and keeps `/typekit` and `/api/` out.
+- RSS feed at `/feed.xml`, announced in the head of every page.
+- `/llms.txt`: an index of the blog in Markdown for AI agents, one linked line per post. `/llms-full.txt`: every post as plain text in one file.
+- The not-found page asks not to be indexed.
+
 **Content in Sanity**
 - Documents: post, author and category.
 - Blog page (single document): hero heading, featured post, posts heading, posts per page, and every label on the blog and post pages (filters, buttons, "go back", previous, next, related).
-- Site settings (single document): site title and description, language, sharing image, favicon, logo with alternative text, navigation, header button, footer columns, wordmark, copyright, note and badge, not-found code and copy, and interface labels (skip link, navigation name, menu button, new-tab notice).
+- Site settings (single document): site name and public address, site title and description, language, sharing image, favicon, logo with alternative text, navigation, header button, footer columns, wordmark, copyright, note and badge, not-found code and copy, and interface labels (skip link, navigation name, menu button, new-tab notice).
 - Line breaks typed by an editor in a title are kept on the page.
 - The site's language is a setting: it sets the page language for browsers and screen readers, and how dates are written.
 - Links accept internal paths, full URLs and `mailto:`, checked in the Studio. External links open in a new tab and say so to screen readers.
@@ -63,13 +74,14 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 - Design tokens for color, type and spacing in Tailwind's theme, with a dark and a light theme applied per section.
 - `Text`: one component for all typography, with the visual style and the HTML element chosen separately.
 - `Container`, `Tag`, `SiteLink`, `SanityImage`, `ArrowIcon`, `CardCta`, `GlassCard`, `Reveal`.
-- Button styles (`buttonStyles`) that work on a link or a button: main dark and light, secondary orange, light and grey.
+- Button styles (`buttonStyles`) that work on a link or a button: main dark and light, a main one that follows the theme of its section, secondary orange, light and grey.
 
 **Interactions**
 - Mobile menu that slides and fades open and closed, with an icon whose three lines fold into a cross.
 - Filtering and "load more": cards fade and rise in one after another, fade out, and slide to their new place.
 - Card borders catch the light on the side facing the mouse, and the light travels along the edge as the mouse moves.
 - Main buttons: the glow of the Figma button appears on hover and keeps rippling while the hover lasts. They shrink slightly when pressed.
+- "Load more" follows its section: the light button of the Figma while the section is dark, the dark one while it is light, changing color with the section.
 - Card buttons, and the previous and next links of a post, slide an arrow out when hovered or focused. The "go back" arrow slides left.
 - The hero glow gives off slow waves of light, like a low sun.
 - Related posts can be grabbed and thrown with the mouse: the row keeps gliding after release and slows to a stop at its ends. Touch, the wheel and the keyboard scroll it as usual.
@@ -145,6 +157,15 @@ It needs a `.env.local` with `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SA
 - Main buttons are flat at rest and show the glow of the Figma button on hover. The Figma component has no hover state, so its glow became one.
 - The favicon is a Site settings field, like the logo.
 
+**Search engines and agents**
+- The site's name and public address are Site settings fields. Canonical addresses, the sitemap, the feed and the structured data are all built from that one address, so moving to another domain is an edit in the Studio. If it is empty, the address Vercel deploys to is used.
+- The blog's canonical address is `/blog` whatever the filter. Filtering only hides posts already on the page, so every filtered view is the same document.
+- `robots.txt`, the sitemap, the feed and both `llms` files are generated ahead of time like the pages, and refresh with the same webhook. None of them runs on a visit.
+- `llms.txt` follows the llmstxt.org proposal: a Markdown index an agent can read in one request. `llms-full.txt` holds the full text of every post, taken from the Portable Text as plain text in the query, so an agent does not have to parse HTML or run JavaScript.
+- Structured data is written by the server as a script tag, with `<` escaped so content from the CMS cannot close the tag.
+- A page that sets its canonical address replaces the layout's whole list of alternates in Next, so the feed is named again on each of those pages.
+- `/typekit` and `/api/` are kept out of search engines: one is a reference for developers, the other is not a page.
+
 **Images**
 - Images go through `next/image` with a loader that points at Sanity's image CDN, which already resizes and picks the format. Next's own optimizer is skipped, so nothing is processed twice.
 - Image addresses are built from the project id alone. Importing the Sanity client to build them would ship it to the browser.
@@ -194,6 +215,7 @@ It needs a `.env.local` with `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SA
 - Animation timings, routes and the quotation marks around pull quotes are in the code. They are behavior and typography, not content.
 
 ## Caveats
+- A post without an excerpt uses the site's description in search results and link previews. Most sample posts have none yet.
 - The mobile menu dropdown has no frame in the Figma file. It reuses the navbar's surface and lists the same links and button.
 - The Figma body text for "Creating Daylight - The Devex" contained two duplicated sentences with different styles. I removed the duplicated ones, so the post body differs slightly from the design. Can be reverted from the CMS.
 - Three posts have no image in the Figma file, so I re-used the ones from the posts that do.
