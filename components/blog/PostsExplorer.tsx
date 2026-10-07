@@ -202,7 +202,7 @@ export function PostsExplorer({
           <button
             type="button"
             onClick={loadMore}
-            className={buttonStyles("main-dark")}
+            className={buttonStyles("main-themed")}
           >
             {labels.loadMore}
           </button>

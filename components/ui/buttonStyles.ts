@@ -35,6 +35,11 @@ const variants = {
     kinds.main,
     "bg-basement-black text-basement-white [--glow:rgb(190_190_190/0.3)]"
   ),
+  // Dark on a light section and light on a dark one, as the two Figma variants.
+  "main-themed": clsx(
+    kinds.main,
+    "bg-(--button) text-(--button-text) [--glow:var(--button-glow)]"
+  ),
   "main-light": clsx(
     kinds.main,
     "bg-[#f8f8f8] text-basement-black [--glow:rgb(0_0_0/0.3)]"

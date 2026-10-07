@@ -87,6 +87,9 @@
 @property --card-edge-x { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --card-shine { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --chip { syntax: "<color>"; inherits: true; initial-value: #ff4d00; }
+@property --button { syntax: "<color>"; inherits: true; initial-value: #f8f8f8; }
+@property --button-text { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --button-glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
 
 /* The two themes are utilities, so one of them can also be applied from another rule. */
 @utility theme-dark {
@@ -103,6 +106,10 @@
     --card-edge-x: rgb(255 255 255 / 0.2);
     --card-shine: transparent;
     --chip: var(--color-basement-orange);
+    /* a main button that follows the theme: the light one of the design on dark */
+    --button: #f8f8f8;
+    --button-text: var(--color-basement-black);
+    --button-glow: rgb(0 0 0 / 0.3);
 }
 
 @utility theme-light {
@@ -117,6 +124,9 @@
     --card-edge-x: rgb(255 255 255 / 0.85);
     --card-shine: rgb(255 255 255 / 0.6);
     --chip: var(--color-basement-white);
+    --button: var(--color-basement-black);
+    --button-text: var(--color-basement-white);
+    --button-glow: rgb(190 190 190 / 0.3);
 }
 
 :root {
@@ -177,7 +187,7 @@
         @apply theme-dark;
     }
 
-    transition-property: --bg, --fg, --muted, --subtle, --surface, --tag, --border, --card-edge, --card-edge-x, --card-shine, --chip;
+    transition-property: --bg, --fg, --muted, --subtle, --surface, --tag, --border, --card-edge, --card-edge-x, --card-shine, --chip, --button, --button-text, --button-glow;
     transition-duration: 0.35s;
     transition-timing-function: ease;
 
