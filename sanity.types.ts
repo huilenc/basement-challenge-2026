@@ -91,6 +91,12 @@ export type SiteSettings = {
     alt?: string;
     _type: "image";
   };
+  notFound?: {
+    code?: string;
+    heading: string;
+    text?: string;
+    cta?: Link;
+  };
   labels?: {
     skipToContent: string;
     mainNavigation: string;
@@ -388,7 +394,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../lib/sanity/queries.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0] {    title,    description,    "favicon": favicon.asset->url,    logo {      alt,      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    navigation[] {_key, label, href},    navCta {label, href},    footerColumns[] {      _key,      title,      links[] {_key, label, href}    },    footerWordmark {      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    copyright,    footerNote,    footerBadge {      alt,      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    labels {      skipToContent,      mainNavigation,      openMenu,      closeMenu,      opensInNewTab    },  }
+// Query: *[_id == "siteSettings"][0] {    title,    description,    "favicon": favicon.asset->url,    logo {      alt,      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    navigation[] {_key, label, href},    navCta {label, href},    footerColumns[] {      _key,      title,      links[] {_key, label, href}    },    footerWordmark {      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    copyright,    footerNote,    footerBadge {      alt,      "url": asset->url,      "width": asset->metadata.dimensions.width,      "height": asset->metadata.dimensions.height    },    notFound {      code,      heading,      text,      cta {label, href}    },    labels {      skipToContent,      mainNavigation,      openMenu,      closeMenu,      opensInNewTab    },  }
 export type SITE_SETTINGS_QUERY_RESULT =
   | {
       title: null;
@@ -402,6 +408,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
       copyright: null;
       footerNote: null;
       footerBadge: null;
+      notFound: null;
       labels: null;
     }
   | {
@@ -416,6 +423,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
       copyright: null;
       footerNote: null;
       footerBadge: null;
+      notFound: null;
       labels: null;
     }
   | {
@@ -430,6 +438,7 @@ export type SITE_SETTINGS_QUERY_RESULT =
       copyright: null;
       footerNote: null;
       footerBadge: null;
+      notFound: null;
       labels: null;
     }
   | {
@@ -472,6 +481,15 @@ export type SITE_SETTINGS_QUERY_RESULT =
         url: string | null;
         width: number | null;
         height: number | null;
+      } | null;
+      notFound: {
+        code: string | null;
+        heading: string;
+        text: string | null;
+        cta: {
+          label: string;
+          href: string;
+        } | null;
       } | null;
       labels: {
         skipToContent: string;
@@ -709,7 +727,7 @@ export type POST_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_id == "siteSettings"][0] {\n    title,\n    description,\n    "favicon": favicon.asset->url,\n    logo {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    navigation[] {_key, label, href},\n    navCta {label, href},\n    footerColumns[] {\n      _key,\n      title,\n      links[] {_key, label, href}\n    },\n    footerWordmark {\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    copyright,\n    footerNote,\n    footerBadge {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    labels {\n      skipToContent,\n      mainNavigation,\n      openMenu,\n      closeMenu,\n      opensInNewTab\n    },\n  }\n': SITE_SETTINGS_QUERY_RESULT;
+    '\n  *[_id == "siteSettings"][0] {\n    title,\n    description,\n    "favicon": favicon.asset->url,\n    logo {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    navigation[] {_key, label, href},\n    navCta {label, href},\n    footerColumns[] {\n      _key,\n      title,\n      links[] {_key, label, href}\n    },\n    footerWordmark {\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    copyright,\n    footerNote,\n    footerBadge {\n      alt,\n      "url": asset->url,\n      "width": asset->metadata.dimensions.width,\n      "height": asset->metadata.dimensions.height\n    },\n    notFound {\n      code,\n      heading,\n      text,\n      cta {label, href}\n    },\n    labels {\n      skipToContent,\n      mainNavigation,\n      openMenu,\n      closeMenu,\n      opensInNewTab\n    },\n  }\n': SITE_SETTINGS_QUERY_RESULT;
     '\n  *[_id == "blogPage"][0] {\n    heading,\n    postsHeading,\n    featuredCtaLabel,\n    allPostsLabel,\n    filtersLabel,\n    postCtaLabel,\n    loadMoreLabel,\n    postsPerPage,\n    "featuredPost": coalesce(\n      featuredPost->{\n  \n  \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{_id, title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n,\n  excerpt\n},\n      *[_type == "post" && defined(slug.current)]\n        | order(publishedAt desc, _id asc)[0] {\n  \n  \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{_id, title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n,\n  excerpt\n}\n    )\n  }\n': BLOG_PAGE_QUERY_RESULT;
     '\n    *[_type == "category" && defined(slug.current)]\n    | order(title asc) {\n      _id,\n      title,\n      "slug": slug.current\n    }\n  ': CATEGORIES_QUERY_RESULT;
     '\n    *[\n      _type == "post"\n      && defined(slug.current)\n      && _id != $excludeId\n      && (!defined($categoryId)\n      || $categoryId in categories[]._ref)\n    ] | order(publishedAt desc, _id asc)[0...100] { \n  \n  _id,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  "categories": categories[]->{_id, title, "slug": slug.current}\n,\n  coverImage {\n  asset,\n  hotspot,\n  crop,\n  alt\n}\n }\n  ': POSTS_QUERY_RESULT;

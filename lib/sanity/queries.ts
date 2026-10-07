@@ -56,6 +56,12 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
       "width": asset->metadata.dimensions.width,
       "height": asset->metadata.dimensions.height
     },
+    notFound {
+      code,
+      heading,
+      text,
+      cta {label, href}
+    },
     labels {
       skipToContent,
       mainNavigation,

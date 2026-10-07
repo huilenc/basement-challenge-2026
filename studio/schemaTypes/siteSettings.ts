@@ -25,6 +25,10 @@ export const siteSettings = defineType({
       name: 'interface',
       title: 'Interface labels',
     },
+    {
+      name: 'notFound',
+      title: 'Not found page',
+    },
   ],
   fields: [
     defineField({
@@ -125,6 +129,37 @@ export const siteSettings = defineType({
       group: 'footer',
       description: 'Small logo shown next to the footer note.',
       fields: [altField],
+    }),
+    defineField({
+      name: 'notFound',
+      title: 'Not found page',
+      type: 'object',
+      group: 'notFound',
+      description: 'Shown when a visitor opens an address that does not exist.',
+      fields: [
+        defineField({
+          name: 'code',
+          type: 'string',
+          description: 'Short code shown above the heading and, very large, behind the text. Usually 404.',
+        }),
+        defineField({
+          name: 'heading',
+          type: 'string',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'text',
+          type: 'text',
+          rows: 2,
+          description: 'One or two sentences under the heading.',
+        }),
+        defineField({
+          name: 'cta',
+          title: 'Button',
+          type: 'link',
+          description: 'Where to send the visitor next, usually the blog.',
+        }),
+      ],
     }),
     defineField({
       name: 'labels',

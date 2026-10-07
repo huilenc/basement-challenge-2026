@@ -17,19 +17,23 @@ export default async function NotFound() {
   return (
     <section data-animate-at-once className="relative isolate flex min-h-[70svh] items-center overflow-hidden py-24 md:py-40">
       {/* Decoration: the code is also in the label below, as real text. */}
-      <Reveal className="pointer-events-none absolute right-0 bottom-0 -z-10 select-none md:right-8">
-        <span
-          aria-hidden
-          className="block mask-wordmark text-[clamp(11rem,36vw,34rem)] leading-[0.8] font-semibold tracking-[-0.06em] text-fg opacity-[0.14]"
-        >
-          404
-        </span>
-      </Reveal>
+      {content?.code && (
+        <Reveal className="pointer-events-none absolute right-0 bottom-0 -z-10 select-none md:right-8">
+          <span
+            aria-hidden
+            className="block mask-wordmark text-[clamp(11rem,36vw,34rem)] leading-[0.8] font-semibold tracking-[-0.06em] text-fg opacity-[0.14]"
+          >
+            {content.code}
+          </span>
+        </Reveal>
+      )}
 
       <Container>
-        <Text variant="label" className="block text-accent">
-          404
-        </Text>
+        {content?.code && (
+          <Text variant="label" className="block text-accent">
+            {content.code}
+          </Text>
+        )}
 
         {content?.heading && (
           <Text variant="display" className="mt-4 max-w-89.5 md:mt-6 md:max-w-200">
