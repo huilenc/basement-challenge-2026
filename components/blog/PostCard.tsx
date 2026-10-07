@@ -3,10 +3,11 @@ import { clsx } from "clsx";
 import { POSTS_QUERY_RESULT } from "@/sanity.types";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
-import { buttonStyles } from "@/components/ui/buttonStyles";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { Tag } from "@/components/ui/Tag";
 import { Text } from "@/components/ui/Text";
+import { CardCta } from "@/components/ui/CardCta";
+import { GlassCard } from "../ui/GlassCard";
 
 export type Post = POSTS_QUERY_RESULT[number];
 
@@ -18,6 +19,8 @@ type PostCardProps = {
    */
   image: "always" | "wide" | "none";
   ctaLabel: string | null;
+  /** Language code from Site settings, for the date. */
+  locale?: string | null;
   /** Surface the card sits on. It picks the border and the button colors. */
   tone?: "light" | "dark";
   /** Heading level of the title, so the card fits the page outline around it. */
@@ -26,7 +29,8 @@ type PostCardProps = {
 
 const tones = {
   light: {
-    card: "border-white/50 border-x-white/85 shadow-card",
+    // Read from the theme, so the card follows a section that changes theme.
+    card: "border-(--card-edge) border-x-(--card-edge-x) shadow-card",
     button: "secondary-light",
   },
   dark: {
@@ -43,13 +47,15 @@ export function PostCard({
   post,
   image,
   ctaLabel,
+  locale,
   tone = "light",
   headingLevel = "h3"
 }: PostCardProps) {
   return (
-    <article
+    <GlassCard
+      tone={tone}
       className={clsx(
-        "relative flex h-full flex-col rounded-2xl border bg-surface bg-clip-padding p-3.75 md:p-5.75",
+        "flex h-full flex-col rounded-2xl border bg-surface bg-clip-padding p-3.75 md:p-5.75",
         tones[tone].card,
         image === "always" && "md:min-h-100",
         image === "wide" && "md:max-lg:min-h-62.5 lg:min-h-100",
@@ -73,11 +79,11 @@ export function PostCard({
       )}
 
       <Text as="time" variant="caption" dateTime={post.publishedAt} className="block text-muted">
-        {formatDate(post.publishedAt)}
+        {formatDate(post.publishedAt, locale)}
       </Text>
 
       <Text as={headingLevel} variant="h2" className="mt-2 md:mt-4">
-        <Link href={`/blog/${post.slug}`} className="whitespace-pre-line after:absolute after:inset-0">
+        <Link href={`/blog/${post.slug}`} className="whitespace-pre-line outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-fg">
           {withLineBreaks(post.title)}
         </Link>
       </Text>
@@ -85,7 +91,7 @@ export function PostCard({
       {post.categories && post.categories.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1 md:mt-4">
           {post.categories.map((category) => (
-            <li key={category._id}>
+            <li key={category.slug}>
               <Tag>{category.title}</Tag>
             </li>
           ))}
@@ -93,10 +99,8 @@ export function PostCard({
       )}
 
       {ctaLabel && (
-        <span aria-hidden className={buttonStyles(tones[tone].button, "mt-8 self-start md:mt-auto")}>
-          {ctaLabel}
-        </span>
+        <CardCta label={ctaLabel} variant={tones[tone].button} className="mt-8 self-start md:mt-auto" />
       )}
-    </article>
+    </GlassCard>
   );
 }

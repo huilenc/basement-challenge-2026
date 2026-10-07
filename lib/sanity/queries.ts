@@ -7,12 +7,14 @@ const imageFields = `
   alt
 `;
 
+// Posts and categories are told apart by their slug, not their id. The whole
+// list travels to the browser for filtering, and ids are long random strings
+// that do not compress.
 const postFields = `
-  _id,
   title,
   "slug": slug.current,
   publishedAt,
-  "categories": categories[]->{_id, title, "slug": slug.current}
+  "categories": categories[]->{title, "slug": slug.current}
 `;
 
 const postCardFields = `
@@ -29,6 +31,8 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_id == "siteSettings"][0] {
     title,
     description,
+    language,
+    shareImage {asset, hotspot, crop},
     "favicon": favicon.asset->url,
     logo {
       alt,
@@ -55,6 +59,12 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
       "url": asset->url,
       "width": asset->metadata.dimensions.width,
       "height": asset->metadata.dimensions.height
+    },
+    notFound {
+      code,
+      heading,
+      text,
+      cta {label, href}
     },
     labels {
       skipToContent,
@@ -87,7 +97,6 @@ export const BLOG_PAGE_QUERY = defineQuery(`
 export const CATEGORIES_QUERY = defineQuery(`
     *[_type == "category" && defined(slug.current)]
     | order(title asc) {
-      _id,
       title,
       "slug": slug.current
     }
@@ -97,7 +106,7 @@ export const CATEGORIES_QUERY = defineQuery(`
     *[
       _type == "post"
       && defined(slug.current)
-      && _id != $excludeId
+      && slug.current != $excludeSlug
       && (!defined($categoryId)
       || $categoryId in categories[]._ref)
     ] | order(publishedAt desc, _id asc)[0...100] { ${postCardFields} }

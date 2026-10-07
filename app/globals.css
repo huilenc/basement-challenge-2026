@@ -74,8 +74,25 @@
     --font-mono: var(--font-geist-mono);
 }
 
-:root,
-.theme-dark {
+/* Theme colors are registered as colors. The browser can then fade from one
+   theme to the other, which it cannot do with plain custom properties. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #e6e6e6; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #c4c4c4; }
+@property --subtle { syntax: "<color>"; inherits: true; initial-value: #767676; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #3a3a3a40; }
+@property --tag { syntax: "<color>"; inherits: true; initial-value: #2e2e2e; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: #666666; }
+@property --card-edge { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card-edge-x { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card-shine { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --chip { syntax: "<color>"; inherits: true; initial-value: #ff4d00; }
+@property --button { syntax: "<color>"; inherits: true; initial-value: #f8f8f8; }
+@property --button-text { syntax: "<color>"; inherits: true; initial-value: #000000; }
+@property --button-glow { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
+/* The two themes are utilities, so one of them can also be applied from another rule. */
+@utility theme-dark {
     --bg: var(--color-basement-black);
     --fg: var(--color-basement-white);
     --muted: var(--color-basement-light-grey);
@@ -84,21 +101,117 @@
     --surface: #3a3a3a40;
     --tag: var(--color-basement-dark-grey);
     --border: var(--color-basement-grey);
+    /* post cards: border, the lit bottom edge, and the small button */
+    --card-edge: rgb(255 255 255 / 0.14);
+    --card-edge-x: rgb(255 255 255 / 0.2);
+    --card-shine: transparent;
+    --chip: var(--color-basement-orange);
+    /* a main button that follows the theme: the light one of the design on dark */
+    --button: #f8f8f8;
+    --button-text: var(--color-basement-black);
+    --button-glow: rgb(0 0 0 / 0.3);
 }
 
-.theme-light {
---bg: var(--color-basement-white);
---fg: var(--color-basement-black);
---muted: var(--color-basement-grey);
---subtle: var(--color-basement-grey);
---surface: #fcfcfc40;
---tag: var(--color-basement-white);
---border: rgb(0 0 0 / 0.08);
+@utility theme-light {
+    --bg: var(--color-basement-white);
+    --fg: var(--color-basement-black);
+    --muted: var(--color-basement-grey);
+    --subtle: var(--color-basement-grey);
+    --surface: #fcfcfc40;
+    --tag: var(--color-basement-white);
+    --border: rgb(0 0 0 / 0.08);
+    --card-edge: rgb(255 255 255 / 0.5);
+    --card-edge-x: rgb(255 255 255 / 0.85);
+    --card-shine: rgb(255 255 255 / 0.6);
+    --chip: var(--color-basement-white);
+    --button: var(--color-basement-black);
+    --button-text: var(--color-basement-white);
+    --button-glow: rgb(190 190 190 / 0.3);
+}
+
+:root {
+    @apply theme-dark;
+}
+
+/* Whether a section holds the middle of the window: 1 while it does, 0 while it
+   does not. Without scroll-driven animations it stays at 1. */
+@property --in-focus { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+/* 1 for the first second after the page opens. A reload first paints at the top
+   and then jumps to where the visitor was. That jump must not play as a fade, so
+   theme changes are instant until it is over. */
+@property --theme-still { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* On a section. The browser keeps `--in-focus` up to date from the scroll position
+   alone: the animation only runs, and sets 1, while the section covers a band 10%
+   of the window tall across its middle. No JavaScript, so it is right on the first paint. */
+@utility focus-watch {
+    @supports (animation-timeline: view()) {
+        --in-focus: 0;
+        --theme-still: 1;
+        /* two animations: the first follows the scroll, the second the clock */
+        animation-name: in-focus, theme-moves;
+        animation-timeline: view(), auto;
+        animation-range: cover 45vh cover calc(100% - 45vh), normal;
+        animation-duration: auto, 1ms;
+        animation-delay: 0s, 1s;
+        animation-fill-mode: none, forwards;
+        animation-timing-function: linear;
+    }
+}
+
+@keyframes in-focus {
+    from,
+    to {
+        --in-focus: 1;
+    }
+}
+
+@keyframes theme-moves {
+    to {
+        --theme-still: 0;
+    }
+}
+
+/* On the child of a `focus-watch` section: the light theme while the section is
+   in focus and the dark one while it is not, with a fade between them. All of it
+   lives in one rule so each later part wins over the earlier ones.
+
+   A style query only matches a value that was declared, never one an animation is
+   setting. So each query below names the value from before its animation runs,
+   and the animation switches the query off. */
+@utility theme-light-in-focus {
+    @apply theme-light;
+
+    @container style(--in-focus: 0) {
+        @apply theme-dark;
+    }
+
+    transition-property: --bg, --fg, --muted, --subtle, --surface, --tag, --border, --card-edge, --card-edge-x, --card-shine, --chip, --button, --button-text, --button-glow;
+    transition-duration: 0.35s;
+    transition-timing-function: ease;
+
+    @container style(--theme-still: 1) {
+        transition-duration: 0s;
+    }
+
+    /* The same goes for what is inside: links and buttons fade their own colors,
+       and would fade through the jump too. `!important` beats their utilities. */
+    & * {
+        @container style(--theme-still: 1) {
+            transition-duration: 0s !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition-duration: 0s;
+    }
 }
 
 body,
 .theme-dark,
-.theme-light {
+.theme-light,
+.theme-light-in-focus {
     background-color: var(--bg);
     color: var(--fg);
 }
@@ -107,6 +220,13 @@ body {
     font-family: var(--font-sans);
     /* Geist stylistic sets used across the Figma file */
     font-feature-settings: "ss01", "ss03";
+}
+
+/* one focus ring for the whole site, in the text color of the section it is in */
+@layer base {
+    :focus-visible {
+        @apply outline-2 outline-offset-4 outline-fg;
+    }
 }
 
 /* translucent navbar: lighter end on the left on mobile, on the right from md up */
@@ -126,11 +246,35 @@ body {
     }
 }
 
+/* a bar that grows from left to right as the page scrolls. Without support
+   for scroll-driven animations it stays at zero width. */
+@utility reading-progress {
+    scale: 0 1;
+
+    @supports (animation-timeline: scroll()) {
+        animation: reading-progress linear both;
+        animation-timeline: scroll(root block);
+    }
+}
+
+@keyframes reading-progress {
+    to {
+        scale: 1 1;
+    }
+}
+
+/* shows only a one pixel ring of the element: its padding box is cut out */
+@utility mask-ring {
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+}
+
 /* post cards on the light section: a faint dark rim inside, lit along the bottom edge */
 @utility shadow-card {
     box-shadow:
         inset 0 0 8px 0 rgb(0 0 0 / 0.05),
-        inset 0 -6px 6px -2px rgb(255 255 255 / 0.6);
+        inset 0 -6px 6px -2px var(--card-shine);
 }
 
 /* related posts row: fades out over its last 417px, as in the design */
@@ -157,27 +301,6 @@ body {
     box-shadow:
         inset 1px 1px 0 0 rgb(255 255 255 / 0.19),
         inset -1px -1px 0 0 rgb(255 255 255 / 0.14);
-}
-
-/* soft glow rising from the bottom on main button */
-@utility bg-button-dark {
-    background:
-        radial-gradient(
-            50% 100% at 50% 100%,
-            rgb(190 190 190 / 0.3) 0%,
-            rgb(190 190 190 / 0) 100%
-        ),
-        var(--color-basement-black);
-}
-
-@utility bg-button-light {
-    background:
-        radial-gradient(
-            50% 100% at 50% 100%,
-            rgb(0 0 0 / 0.3) 0%,
-            rgb(0 0 0 / 0) 100%
-        ),
-        #f8f8f8;
 }
 
 @utility shadow-button {

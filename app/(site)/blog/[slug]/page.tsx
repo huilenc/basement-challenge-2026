@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { clsx } from "clsx";
 import { notFound } from "next/navigation";
 import { PortableText } from "next-sanity";
 import { blurPreview } from "@/lib/sanity/blurPreview";
 import { sanityFetch } from "@/lib/sanity/fetch";
+import { shareImage } from "@/lib/sanity/image";
+import { getSiteSettings } from "@/lib/sanity/siteSettings";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
 import {
@@ -13,7 +16,9 @@ import {
 } from "@/lib/sanity/queries";
 import { PostBody } from "@/components/blog/PostBody";
 import { PostPagination } from "@/components/blog/PostPagination";
+import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
+import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { Container } from "@/components/ui/Container";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { SiteLink } from "@/components/ui/SiteLink";
@@ -40,9 +45,20 @@ export async function generateMetadata({
   const post = await getPost(slug);
   if (!post) return {};
 
+  const title = withLineBreaks(post.title).replace(/\n/g, " ");
+
   return {
-    title: withLineBreaks(post.title).replace(/\n/g, " "),
+    title,
     description: post.excerpt,
+    // The preview a link shows when shared: the post's own cover.
+    openGraph: {
+      type: "article",
+      title,
+      description: post.excerpt ?? undefined,
+      publishedTime: post.publishedAt,
+      authors: post.authors?.map((author) => author.name),
+      images: [shareImage(post.coverImage)],
+    },
   };
 }
 
@@ -50,10 +66,12 @@ export default async function PostPage({
   params
 }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const [post, labels] = await Promise.all([
+  const [post, labels, settings] = await Promise.all([
     getPost(slug),
     sanityFetch(POST_LABELS_QUERY, { tags: ["blogPage"] }),
+    getSiteSettings(),
   ]);
+  const locale = settings?.language;
 
   if (!post) notFound();
 
@@ -61,14 +79,16 @@ export default async function PostPage({
 
   return (
     <article className="pt-11 pb-10 md:pt-27 md:pb-27">
+      <ReadingProgress />
+
       <Container>
         {labels?.backLabel && (
           <div className="border-b border-basement-grey pb-2 font-mono text-label uppercase">
             <Link
               href="/blog"
-              className="transition-colors duration-200 hover:text-accent"
+              className="group transition-colors duration-200 hover:text-accent"
             >
-              <span aria-hidden>← </span>
+              <ArrowIcon direction="left" className="mr-2 inline-block -translate-y-px transition-transform duration-200 group-hover:-translate-x-1 group-focus-visible:-translate-x-1" />
               {labels.backLabel}
             </Link>
           </div>
@@ -79,23 +99,24 @@ export default async function PostPage({
             {withLineBreaks(post.title)}
           </h1>
 
-          <div className="mt-25.25 md:mt-12 lg:mt-0">
-            {lead && (
+          {lead && (
+            <div className="mt-25.25 md:mt-12 lg:mt-0">
               <Text variant="lead">
                 <PortableText value={[lead]} components={introComponents} />
               </Text>
-            )}
-            {intro.length > 0 && (
-              <div className="mt-2 flex flex-col gap-2 text-small md:mt-6 md:gap-6 md:text-body">
-                <PortableText value={intro} components={introComponents} />
-              </div>
-            )}
-          </div>
+              {intro.length > 0 && (
+                <div className="mt-2 flex flex-col gap-2 text-small md:mt-6 md:gap-6 md:text-body">
+                  <PortableText value={intro} components={introComponents} />
+                </div>
+              )}
+            </div>
+          )}
         </header>
 
-        <div className="mt-12 flex items-center justify-between gap-4 lg:mt-36 lg:ml-[51.26%]">
+        {/* The gap above the date belongs to the intro. A post without one closes it up. */}
+        <div className={clsx("flex items-center justify-between gap-4 lg:ml-[51.26%]", lead ? "mt-12 lg:mt-36" : "mt-8 lg:mt-12")}>
           <p className="flex flex-wrap items-center gap-2 text-caption font-semibold whitespace-nowrap">
-            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, locale)}</time>
             {post.authors && post.authors.length > 0 && (
               <>
                 <span aria-hidden className="size-1 rounded-[1px] bg-basement-grey" />
@@ -115,7 +136,7 @@ export default async function PostPage({
           )}
         </div>
 
-        <div className="relative mt-6 aspect-[366/126] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-white/[0.18] md:aspect-[1372/472]">
+        <div className="relative mt-6 aspect-366/126 overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-white/18 md:aspect-1372/472">
           <SanityImage
             image={post.coverImage}
             preview={await blurPreview(post.coverImage)}
@@ -145,6 +166,7 @@ export default async function PostPage({
           heading={labels?.relatedHeading ?? null}
           posts={post.related}
           ctaLabel={labels?.postCtaLabel ?? null}
+          locale={locale}
         />
       </div>
     </article>

@@ -1,4 +1,5 @@
 import { sanityFetch } from "@/lib/sanity/fetch";
+import { getSiteSettings } from "@/lib/sanity/siteSettings";
 import {
   BLOG_PAGE_QUERY,
   CATEGORIES_QUERY,
@@ -9,15 +10,17 @@ import { FeaturedPost } from "@/components/blog/FeaturedPost";
 import { PostsSection } from "@/components/blog/PostsSection";
 
 export default async function BlogPage() {
-  const [blogPage, categories] = await Promise.all([
+  const [blogPage, categories, settings] = await Promise.all([
     sanityFetch(BLOG_PAGE_QUERY, { tags: ["blogPage", "post", "category"] }),
     sanityFetch(CATEGORIES_QUERY, { tags: ["category"] }),
+    getSiteSettings(),
   ]);
+  const locale = settings?.language;
 
   // Every post but the featured one. The category filter runs in the browser.
   const posts = await sanityFetch(POSTS_QUERY, {
     params: {
-      excludeId: blogPage?.featuredPost?._id ?? null,
+      excludeSlug: blogPage?.featuredPost?.slug ?? null,
       categoryId: null,
     },
     tags: ["post", "category"],
@@ -33,6 +36,7 @@ export default async function BlogPage() {
             <FeaturedPost
               post={blogPage.featuredPost}
               ctaLabel={blogPage.featuredCtaLabel}
+              locale={locale}
             />
           )}
         </BlogHero>
@@ -44,6 +48,7 @@ export default async function BlogPage() {
           posts={posts}
           categories={categories}
           pageSize={blogPage.postsPerPage}
+          locale={locale}
           labels={{
             filters: blogPage.filtersLabel,
             allPosts: blogPage.allPostsLabel,

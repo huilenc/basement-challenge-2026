@@ -4,6 +4,8 @@ import { Header } from "@/components/layout/Header";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { LabelsProvider } from "@/components/providers/LabelsProvider";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { MotionProvider } from "@/components/providers/MotionProvider";
+import { ButtonWarpFilter } from "@/components/ui/ButtonWarpFilter";
 
 export default async function SiteLayout({
   children
@@ -15,6 +17,7 @@ export default async function SiteLayout({
 
   return (
     <LabelsProvider labels={labels}>
+      <MotionProvider>
       {labels && <SkipLink label={labels.skipToContent} />}
       <Header
         logo={settings?.logo ?? null}
@@ -31,7 +34,9 @@ export default async function SiteLayout({
         copyright={settings?.copyright ?? null}
         note={settings?.footerNote ?? null}
         badge={settings?.footerBadge ?? null}
-      />
+        />
+        <ButtonWarpFilter />
+      </MotionProvider>
     </LabelsProvider>
   )
 }
