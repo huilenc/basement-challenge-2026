@@ -29,6 +29,8 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_id == "siteSettings"][0] {
     title,
     description,
+    language,
+    shareImage {asset, hotspot, crop},
     "favicon": favicon.asset->url,
     logo {
       alt,

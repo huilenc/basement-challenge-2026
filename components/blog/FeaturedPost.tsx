@@ -14,6 +14,8 @@ type Post = NonNullable<NonNullable<BLOG_PAGE_QUERY_RESULT>["featuredPost"]>;
 type FeaturedPostProps = {
   post: Post;
   ctaLabel: string | null;
+  /** Language code from Site settings, for the date. */
+  locale?: string | null;
 };
 
 /**
@@ -22,7 +24,8 @@ type FeaturedPostProps = {
  */
 export async function FeaturedPost({
   post,
-  ctaLabel
+  ctaLabel,
+  locale
 }: FeaturedPostProps) {
   return (
     <GlassCard tone="dark" className="mx-auto flex w-full max-w-225.5 flex-col gap-4 rounded-xl border border-t-white/12.5 border-r-white/18 border-b-white/15 border-l-white/22 bg-surface bg-clip-padding p-3.75 md:min-h-98.5 md:flex-row md:gap-12 md:pr-11.75">
@@ -39,7 +42,7 @@ export async function FeaturedPost({
 
       <div className="flex flex-1 flex-col md:w-76.75 md:flex-none md:justify-center">
         <Text as="time" variant="caption" dateTime={post.publishedAt} className="block text-muted">
-          {formatDate(post.publishedAt)}
+          {formatDate(post.publishedAt, locale)}
         </Text>
 
         <Text as="h2" variant="h1" className="mt-2 md:mt-4">

@@ -6,6 +6,8 @@ type RelatedPostsProps = {
   heading: string | null;
   posts: NonNullable<POST_QUERY_RESULT>["related"];
   ctaLabel: string | null;
+  /** Language code from Site settings, for the dates. */
+  locale?: string | null;
 };
 
 /**
@@ -15,7 +17,8 @@ type RelatedPostsProps = {
 export function RelatedPosts({
   heading,
   posts,
-  ctaLabel
+  ctaLabel,
+  locale
 }: RelatedPostsProps) {
   if (posts.length === 0) return null;
 
@@ -37,6 +40,7 @@ export function RelatedPosts({
                 post={post}
                 image="always"
                 ctaLabel={ctaLabel}
+                locale={locale}
                 tone="dark"
                 headingLevel="h3"
               />

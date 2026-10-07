@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { PortableText } from "next-sanity";
 import { blurPreview } from "@/lib/sanity/blurPreview";
 import { sanityFetch } from "@/lib/sanity/fetch";
+import { shareImage } from "@/lib/sanity/image";
+import { getSiteSettings } from "@/lib/sanity/siteSettings";
 import { formatDate } from "@/lib/formatDate";
 import { withLineBreaks } from "@/lib/lineBreaks";
 import {
@@ -42,9 +44,20 @@ export async function generateMetadata({
   const post = await getPost(slug);
   if (!post) return {};
 
+  const title = withLineBreaks(post.title).replace(/\n/g, " ");
+
   return {
-    title: withLineBreaks(post.title).replace(/\n/g, " "),
+    title,
     description: post.excerpt,
+    // The preview a link shows when shared: the post's own cover.
+    openGraph: {
+      type: "article",
+      title,
+      description: post.excerpt ?? undefined,
+      publishedTime: post.publishedAt,
+      authors: post.authors?.map((author) => author.name),
+      images: [shareImage(post.coverImage)],
+    },
   };
 }
 
@@ -52,10 +65,12 @@ export default async function PostPage({
   params
 }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const [post, labels] = await Promise.all([
+  const [post, labels, settings] = await Promise.all([
     getPost(slug),
     sanityFetch(POST_LABELS_QUERY, { tags: ["blogPage"] }),
+    getSiteSettings(),
   ]);
+  const locale = settings?.language;
 
   if (!post) notFound();
 
@@ -99,7 +114,7 @@ export default async function PostPage({
 
         <div className="mt-12 flex items-center justify-between gap-4 lg:mt-36 lg:ml-[51.26%]">
           <p className="flex flex-wrap items-center gap-2 text-caption font-semibold whitespace-nowrap">
-            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt, locale)}</time>
             {post.authors && post.authors.length > 0 && (
               <>
                 <span aria-hidden className="size-1 rounded-[1px] bg-basement-grey" />
@@ -119,7 +134,7 @@ export default async function PostPage({
           )}
         </div>
 
-        <div className="relative mt-6 aspect-[366/126] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-white/[0.18] md:aspect-[1372/472]">
+        <div className="relative mt-6 aspect-366/126 overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-white/18 md:aspect-1372/472">
           <SanityImage
             image={post.coverImage}
             preview={await blurPreview(post.coverImage)}
@@ -149,6 +164,7 @@ export default async function PostPage({
           heading={labels?.relatedHeading ?? null}
           posts={post.related}
           ctaLabel={labels?.postCtaLabel ?? null}
+          locale={locale}
         />
       </div>
     </article>

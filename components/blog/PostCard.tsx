@@ -19,6 +19,8 @@ type PostCardProps = {
    */
   image: "always" | "wide" | "none";
   ctaLabel: string | null;
+  /** Language code from Site settings, for the date. */
+  locale?: string | null;
   /** Surface the card sits on. It picks the border and the button colors. */
   tone?: "light" | "dark";
   /** Heading level of the title, so the card fits the page outline around it. */
@@ -44,6 +46,7 @@ export function PostCard({
   post,
   image,
   ctaLabel,
+  locale,
   tone = "light",
   headingLevel = "h3"
 }: PostCardProps) {
@@ -75,7 +78,7 @@ export function PostCard({
       )}
 
       <Text as="time" variant="caption" dateTime={post.publishedAt} className="block text-muted">
-        {formatDate(post.publishedAt)}
+        {formatDate(post.publishedAt, locale)}
       </Text>
 
       <Text as={headingLevel} variant="h2" className="mt-2 md:mt-4">

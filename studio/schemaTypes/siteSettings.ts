@@ -47,6 +47,25 @@ export const siteSettings = defineType({
       description: 'Default description for search engines and social sharing.',
     }),
     defineField({
+      name: 'language',
+      type: 'string',
+      group: 'general',
+      description:
+        'Language of the site, as a code such as en or es-AR. It tells browsers and screen readers how to read the pages, and sets how dates are written.',
+      initialValue: 'en',
+      validation: (rule) =>
+        rule.required().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, {name: 'language code', invert: false}),
+    }),
+    defineField({
+      name: 'shareImage',
+      title: 'Sharing image',
+      type: 'image',
+      group: 'general',
+      description:
+        'Shown when a page is shared on a social network or in a chat. Posts use their own cover image. 1200 × 630 px works best.',
+      options: {hotspot: true},
+    }),
+    defineField({
       name: 'favicon',
       type: 'image',
       group: 'general',
