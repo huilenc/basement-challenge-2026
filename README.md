@@ -1,6 +1,4 @@
-# basement. blog
-
-A blog built from the Figma design of basement.studio's Frontend Dev Challenge, with every piece of content served from Sanity.
+# Basement Challenge 2026
 
 - Site: https://basement-challenge-2026-murex.vercel.app
 - CMS: https://basement-challenge-2026.sanity.studio
