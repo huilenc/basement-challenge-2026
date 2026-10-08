@@ -14,7 +14,7 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 - Desktop and mobile follow the two Figma frames, with responsiveness covering every width in between.
 
 **Beyond the design**
-- A not-found page for any missing post or unknown address, inside the sites's header and footer, with its text from Sanity.
+- A [`/not-found`](https://basement-challenge-2026-murex.vercel.app/blog/not-found) page for any missing post or unknown address, inside the site's header and footer, with its text from Sanity.
 - For the posts grid, the chosen category lives in the address (`/blog?category=branding`), so a filtered view can be shared, reloaded and undone with the back button.
 - Reading progress bar on posts, made with CSS.
 - Related posts can be scrolled by dragging them with the mouse.
@@ -26,7 +26,7 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
   - A hero glow that gives off small waves, mimicking the actual sun's radiance.
   - A footer wordmark and "404" on the not-found page that show up through a television static effect
   - A posts section that changes its theme as it is scrolled into focus to match the Figma design.
-- `/typekit`: every text style of the design with its specification.
+- [`/typekit`](https://basement-challenge-2026-murex.vercel.app/typekit): every text style of the design with its specification.
 
 **Content**
 - Everything is edited in Sanity: posts, authors, categories, navigation, footer, logo, favicon, sharing image, site name and address, language, not-found page text, and every label, including the ones only a screen reader announces.
@@ -34,7 +34,7 @@ Stack: Next.js (App Router), TypeScript, Tailwind CSS, Motion and Sanity.
 
 **Search engines and agents**
 - Canonical addresses, link previews, structured data (JSON-LD), `sitemap.xml`, `robots.txt` and an RSS feed.
-- `/llms.txt` and `/llms-full.txt`: the blog as Markdown and plain text for AI agents.
+- [`/llms.txt`](https://basement-challenge-2026-murex.vercel.app/llms.txt) and [`/llms-full.txt`](https://basement-challenge-2026-murex.vercel.app/llms-full.txt): the blog as Markdown and plain text for AI agents.
 
 **Accessibility**
 - Fully navigable using only the keyboard, with a skip link, one visible focus ring, managed focus after "load more" and when the menu closes, and reduced motion respected.
