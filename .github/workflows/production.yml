@@ -11,6 +11,16 @@ jobs:
       github.event.deployment.environment == 'Production'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    name: Lighthouse (${{ matrix.device }})
+    strategy:
+      # If one device fails, the other still runs and reports.
+      fail-fast: false
+      matrix:
+        include:
+          - device: mobile
+            flags: ""
+          - device: desktop
+            flags: "--settings.preset=desktop"
     env:
       # The public production domain, set in Settings > Secrets and variables > Actions > Variables.
       # Not the per-deploy URL from the event: Vercel serves that one with `noindex`.
@@ -34,6 +44,7 @@ jobs:
           --config=lighthouserc.production.json
           --url="$SITE_URL/blog"
           --url="$SITE_URL$POST_PATH"
+          ${{ matrix.flags }}
 
       - run: npx --yes @lhci/cli@0.15.1 assert --config=lighthouserc.production.json
 
@@ -46,7 +57,7 @@ jobs:
           node -e '
             const runs = require("./.lighthouseci/reports/manifest.json");
             const pct = (n) => Math.round(n * 100);
-            console.log("## Lighthouse (production)");
+            console.log("## Lighthouse (production, ${{ matrix.device }})");
             console.log("");
             console.log("| Page | Performance | Accessibility | Best practices | SEO |");
             console.log("|---|---|---|---|---|");
@@ -59,5 +70,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lighthouse-production-reports
+          name: lighthouse-production-reports-${{ matrix.device }}
           path: .lighthouseci/reports
